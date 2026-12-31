@@ -1,0 +1,73 @@
+import { expect, test } from "bun:test";
+
+process.env.SDL_VIDEODRIVER = "dummy";
+
+test("the shooter aims with relative mouse motion, renders, and exits on Escape", async () => {
+    const { Game } = await import("../../dist/index.js");
+    const { default: sdl } = await import("@kmamal/sdl");
+    const { BalloonMaze } = await import("./fps.js");
+    const originalRun = Game.prototype.run;
+    const originalKeyDown = Game.prototype.isKeyDown;
+    const originalShoot = BalloonMaze.prototype.shoot;
+    let escaped = false;
+    let shot: { angle: number; pitch: number } | undefined;
+    const text: string[] = [];
+    let wallPixels = 0;
+    BalloonMaze.prototype.shoot = function () {
+        shot = { angle: this.angle, pitch: this.pitch };
+        originalShoot.call(this);
+    };
+    Game.prototype.isKeyDown = (key) => escaped && key === "escape";
+    Game.prototype.run = function (frame) {
+        const fillText = this.context.fillText.bind(this.context);
+        this.context.fillText = (value, ...args) => {
+            text.push(value);
+            return fillText(value, ...args);
+        };
+        try {
+            frame(0);
+            const pixels = this.context.getImageData(0, this.height / 2, this.width, 1).data;
+            for (let x = 0; x < this.width; x++) {
+                const offset = x * 4;
+                if (pixels[offset] > pixels[offset + 1] && pixels[offset + 1] > pixels[offset + 2])
+                    wallPixels++;
+            }
+            const window = sdl.video.windows.at(-1);
+            expect(window.relativeMouseMode).toBe(true);
+            window.emit("mouseMove", {
+                type: "mouseMove",
+                x: 400,
+                y: 300,
+                dx: 100,
+                dy: -100,
+                touch: false,
+                pen: false,
+            });
+            window.emit("mouseButtonDown", {
+                type: "mouseButtonDown",
+                button: 1,
+                x: 400,
+                y: 300,
+                touch: false,
+                pen: false,
+            });
+            frame(0.016);
+            escaped = true;
+            frame(0.016);
+            expect(() => originalRun.call(this, () => {})).toThrow("Game is closed");
+        } finally {
+            this.close();
+        }
+    };
+    try {
+        await import("./index.ts");
+        expect(wallPixels).toBeGreaterThan(100);
+        expect(text.some((value) => value.includes("0 / 12"))).toBe(true);
+        expect(shot?.angle).toBeGreaterThan(0);
+        expect(shot?.pitch).toBeGreaterThan(0);
+    } finally {
+        Game.prototype.run = originalRun;
+        Game.prototype.isKeyDown = originalKeyDown;
+        BalloonMaze.prototype.shoot = originalShoot;
+    }
+});

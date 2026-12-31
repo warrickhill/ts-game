@@ -6,7 +6,9 @@
     "exports": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "scripts": {
+        "build": "tsc -p tsconfig.json && tsc -p demo/tsconfig.json",
         "demo:chess": "bun demo/chess",
+        "demo:fps": "bun run build && bun demo/fps",
         "demo:pong": "bun demo/pong",
         "format": "prettier --write . --list-different",
         "format:check": "prettier --check ."

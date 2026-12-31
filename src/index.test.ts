@@ -53,6 +53,49 @@ test("tracks keyboard and mouse state and clears held input on blur", async () =
     }
 });
 
+test("relative mouse movement accumulates until read and is cleared on blur", async () => {
+    const { default: sdl } = await import("@kmamal/sdl");
+    const { Game } = await import("./index.ts");
+    const game = new Game({ width: 32, height: 24, relativeMouse: true });
+    const window = sdl.video.windows.at(-1);
+    try {
+        expect(window.relativeMouseMode).toBe(true);
+        window.emit("mouseMove", {
+            type: "mouseMove",
+            x: 4,
+            y: 7,
+            dx: 4,
+            dy: -3,
+            touch: false,
+            pen: false,
+        });
+        window.emit("mouseMove", {
+            type: "mouseMove",
+            x: 6,
+            y: 9,
+            dx: 2,
+            dy: 5,
+            touch: false,
+            pen: false,
+        });
+        expect(game.consumeMouseMotion()).toEqual({ x: 6, y: 2 });
+        expect(game.consumeMouseMotion()).toEqual({ x: 0, y: 0 });
+        window.emit("mouseMove", {
+            type: "mouseMove",
+            x: 7,
+            y: 9,
+            dx: 1,
+            dy: 0,
+            touch: false,
+            pen: false,
+        });
+        window.emit("blur", { type: "blur" });
+        expect(game.consumeMouseMotion()).toEqual({ x: 0, y: 0 });
+    } finally {
+        game.close();
+    }
+});
+
 test("runs frames with elapsed seconds and stops when closed", async () => {
     const { Game } = await import("./index.ts");
     const game = new Game({ width: 32, height: 24, fps: 60 });
