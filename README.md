@@ -24,23 +24,23 @@ an SDL 3 prerelease.
 ## Make a game
 
 ```ts
-import { Game } from "ts-game";
+import { Game } from "ts-game"
 
-const game = new Game({ width: 640, height: 480, title: "My game", fps: 60 });
-let x = 0;
+const game = new Game({ width: 640, height: 480, title: "My game", fps: 60 })
+let x = 0
 
 game.run((dt) => {
     if (game.isKeyDown("escape")) {
-        game.close();
-        return;
+        game.close()
+        return
     }
-    if (game.isKeyDown("right")) x += 200 * dt;
+    if (game.isKeyDown("right")) x += 200 * dt
 
-    game.context.fillStyle = "black";
-    game.context.fillRect(0, 0, game.width, game.height);
-    game.context.fillStyle = "white";
-    game.context.fillRect(x, 100, 40, 40);
-});
+    game.context.fillStyle = "black"
+    game.context.fillRect(0, 0, game.width, game.height)
+    game.context.fillStyle = "white"
+    game.context.fillRect(x, 100, 40, 40)
+})
 ```
 
 `dt` is elapsed time in seconds (zero on the first frame). The loop runs as
