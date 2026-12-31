@@ -12,9 +12,9 @@ npm install
 npm run demo
 ```
 
-The demo in `demo/` displays the current FPS. Use the arrow keys to move
-and Escape to quit. SDL needs a working desktop
-display. The native SDL and Canvas dependencies support macOS, Windows, and
+The demo in `demo/` is Pong against the computer and displays the current FPS.
+Use Up and Down to move your paddle and Escape to quit. SDL needs a working
+desktop display. The native SDL and Canvas dependencies support macOS, Windows, and
 Linux; their platform-specific binaries must be available during installation.
 The SDL binding currently uses an SDL 3 prerelease.
 

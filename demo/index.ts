@@ -1,8 +1,10 @@
 import { Game } from 'ts-game';
+import {
+  BALL_SIZE, HEIGHT, LEFT_PADDLE, PADDLE_HEIGHT, PADDLE_WIDTH, Pong, RIGHT_PADDLE, WIDTH,
+} from './pong.js';
 
-const game = new Game({ width: 640, height: 480, title: 'TS Game demo' });
-let x = 300;
-let y = 220;
+const game = new Game({ width: WIDTH, height: HEIGHT, title: 'Pong' });
+const pong = new Pong();
 
 game.run((dt) => {
   if (game.isKeyDown('escape')) {
@@ -10,19 +12,23 @@ game.run((dt) => {
     return;
   }
 
-  const speed = 220 * dt;
-  x += (Number(game.isKeyDown('right')) - Number(game.isKeyDown('left'))) * speed;
-  y += (Number(game.isKeyDown('down')) - Number(game.isKeyDown('up'))) * speed;
-  x = Math.max(0, Math.min(game.width - 40, x));
-  y = Math.max(0, Math.min(game.height - 40, y));
+  pong.update(dt, Number(game.isKeyDown('down')) - Number(game.isKeyDown('up')));
 
   const ctx = game.context;
   ctx.fillStyle = '#172033';
-  ctx.fillRect(0, 0, game.width, game.height);
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = '#52617a';
+  for (let y = 0; y < HEIGHT; y += 24) ctx.fillRect(WIDTH / 2 - 1, y, 2, 12);
   ctx.fillStyle = '#65d4b0';
-  ctx.fillRect(x, y, 40, 40);
+  ctx.fillRect(LEFT_PADDLE, pong.playerY, PADDLE_WIDTH, PADDLE_HEIGHT);
+  ctx.fillRect(RIGHT_PADDLE, pong.computerY, PADDLE_WIDTH, PADDLE_HEIGHT);
+  ctx.fillRect(pong.ballX, pong.ballY, BALL_SIZE, BALL_SIZE);
   ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.font = '32px sans-serif';
+  ctx.fillText(`${pong.playerScore}     ${pong.computerScore}`, WIDTH / 2, 42);
+  ctx.textAlign = 'left';
   ctx.font = '20px sans-serif';
-  ctx.fillText('Arrow keys to move | Esc to quit', 20, 32);
-  ctx.fillText(`FPS: ${dt > 0 ? Math.round(1 / dt) : '--'}`, 20, 60);
+  ctx.fillText(`FPS: ${dt > 0 ? Math.round(1 / dt) : '--'}`, 20, 28);
+  ctx.fillText('Up / Down to move | Esc to quit', 20, HEIGHT - 15);
 });
