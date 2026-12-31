@@ -1,24 +1,26 @@
 {
-  "name": "ts-game",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22.16"
-  },
-  "exports": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "scripts": {
-    "build": "tsc && tsc -p demo",
-    "test": "npm run build && node --test",
-    "demo": "npm run build && node dist/demo/index.js"
-  },
-  "dependencies": {
-    "@kmamal/sdl": "1.0.0-15",
-    "@napi-rs/canvas": "^1.2.1"
-  },
-  "devDependencies": {
-    "@types/node": "^22.0.0",
-    "typescript": "^5.9.0"
-  }
+    "name": "ts-game",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "exports": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "scripts": {
+        "build": "tsc && tsc -p demo",
+        "demo": "bun run build && bun dist/demo/index.js",
+        "format": "prettier --write . --list-different",
+        "format:check": "prettier --check .",
+        "test": "bun run build && bun test"
+    },
+    "dependencies": {
+        "@kmamal/sdl": "1.0.0-15",
+        "@napi-rs/canvas": "^1.2.1"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "prettier": "^3.10.3",
+        "prettier-plugin-packagejson": "^3.1.0",
+        "typescript": "^5.9.0"
+    },
+    "packageManager": "bun@1.5.0"
 }

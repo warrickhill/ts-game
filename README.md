@@ -5,11 +5,11 @@ playable starting point, not a complete PyGame port or a compatible API.
 
 ## Get started
 
-Install Node.js 22.16 or later, then run:
+Install Bun 1.5 or later, then run:
 
 ```sh
-npm install
-npm run demo
+bun install
+bun run demo
 ```
 
 The demo in `demo/` is Pong against the computer and displays the current FPS.
@@ -21,22 +21,22 @@ The SDL binding currently uses an SDL 3 prerelease.
 ## Make a game
 
 ```ts
-import { Game } from 'ts-game';
+import { Game } from "ts-game";
 
-const game = new Game({ width: 640, height: 480, title: 'My game', fps: 60 });
+const game = new Game({ width: 640, height: 480, title: "My game", fps: 60 });
 let x = 0;
 
 game.run((dt) => {
-  if (game.isKeyDown('escape')) {
-    game.close();
-    return;
-  }
-  if (game.isKeyDown('right')) x += 200 * dt;
+    if (game.isKeyDown("escape")) {
+        game.close();
+        return;
+    }
+    if (game.isKeyDown("right")) x += 200 * dt;
 
-  game.context.fillStyle = 'black';
-  game.context.fillRect(0, 0, game.width, game.height);
-  game.context.fillStyle = 'white';
-  game.context.fillRect(x, 100, 40, 40);
+    game.context.fillStyle = "black";
+    game.context.fillRect(0, 0, game.width, game.height);
+    game.context.fillStyle = "white";
+    game.context.fillRect(x, 100, 40, 40);
 });
 ```
 
@@ -49,5 +49,5 @@ without the loop. `isKeyDown()` accepts SDL key names such as `left`, `right`,
 `isMouseButtonDown(button)` checks SDL mouse button numbers (1 is left).
 Held input is cleared when the window loses focus.
 
-Run `npm test` for the headless tests or `npm run build` to compile the library.
+Run `bun test` for the headless tests or `bun run build` to compile the library.
 Audio, sprites, and the rest of PyGame's API are not implemented yet.
