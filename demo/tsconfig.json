@@ -4,5 +4,6 @@
         "rootDir": ".",
         "outDir": "../dist/demo"
     },
-    "include": ["*.ts"]
+    "include": ["*.ts"],
+    "exclude": ["*.test.ts"]
 }
