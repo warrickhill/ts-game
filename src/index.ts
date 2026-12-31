@@ -16,19 +16,19 @@ export class Game {
     readonly mouse = { x: 0, y: 0 };
 
     private readonly window: Sdl.Video.Window;
-    private readonly fps: number;
+    private readonly fps: number | undefined;
     private readonly keys = new Set<string>();
     private readonly buttons = new Set<number>();
     private timer: ReturnType<typeof setTimeout> | undefined;
     private running = false;
     private generation = 0;
 
-    constructor({ width, height, title = "TS Game", fps = 60 }: GameOptions) {
+    constructor({ width, height, title = "TS Game", fps }: GameOptions) {
         if (!Number.isInteger(width) || width <= 0)
             throw new RangeError("width must be a positive integer");
         if (!Number.isInteger(height) || height <= 0)
             throw new RangeError("height must be a positive integer");
-        if (!Number.isFinite(fps) || fps <= 0)
+        if (fps !== undefined && (!Number.isFinite(fps) || fps <= 0))
             throw new RangeError("fps must be positive and finite");
 
         this.width = width;
@@ -93,7 +93,9 @@ export class Game {
                 this.present();
                 this.timer = setTimeout(
                     tick,
-                    Math.max(0, 1000 / this.fps - (performance.now() - now)),
+                    this.fps === undefined
+                        ? 0
+                        : Math.max(0, 1000 / this.fps - (performance.now() - now)),
                 );
             } catch (error) {
                 this.stop();

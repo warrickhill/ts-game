@@ -76,6 +76,25 @@ test("runs frames with elapsed seconds and stops when closed", async () => {
     expect(() => game.run(() => {})).toThrow(/closed/i);
 });
 
+test("does not throttle frames when fps is omitted", async () => {
+    const { Game } = await import("./index.ts");
+    const game = new Game({ width: 32, height: 24 });
+    const originalSetTimeout = globalThis.setTimeout;
+    let scheduledDelay: number | undefined;
+    globalThis.setTimeout = ((callback: () => void, delay?: number) => {
+        scheduledDelay = delay;
+        game.stop();
+        return 1 as unknown as ReturnType<typeof setTimeout>;
+    }) as typeof setTimeout;
+    try {
+        game.run(() => {});
+        expect(scheduledDelay).toBe(0);
+    } finally {
+        globalThis.setTimeout = originalSetTimeout;
+        game.close();
+    }
+});
+
 test("a frame error stops the loop and is not swallowed", async () => {
     const { Game } = await import("./index.ts");
     const game = new Game({ width: 32, height: 24 });

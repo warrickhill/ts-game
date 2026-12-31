@@ -12,7 +12,7 @@ bun install
 bun run demo
 ```
 
-The demo in `demo/` is Pong against the computer and displays the current FPS.
+The demo in `demo/pong/` is Pong against the computer and displays the current FPS.
 Use Up and Down to move your paddle and Escape to quit. SDL needs a working
 desktop display. The native SDL and Canvas dependencies support macOS, Windows, and
 Linux; their platform-specific binaries must be available during installation.
@@ -40,8 +40,9 @@ game.run((dt) => {
 });
 ```
 
-`dt` is elapsed time in seconds (zero on the first frame). The loop presents
-the canvas after each callback; `stop()` pauses it, `run()` can resume it,
+`dt` is elapsed time in seconds (zero on the first frame). The loop runs as
+fast as possible unless `fps` is provided. The loop presents the canvas after
+each callback; `stop()` pauses it, `run()` can resume it,
 and `close()` destroys the window. Closing the window also stops the loop.
 `game.context` is a Canvas 2D context, and `present()` can be used to draw
 without the loop. `isKeyDown()` accepts SDL key names such as `left`, `right`,

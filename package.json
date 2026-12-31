@@ -6,8 +6,7 @@
     "exports": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "scripts": {
-        "build": "tsc && tsc -p demo",
-        "demo": "bun run build && bun dist/demo/index.js",
+        "demo:pong": "bun demo/pong",
         "format": "prettier --write . --list-different",
         "format:check": "prettier --check ."
     },
