@@ -12,11 +12,12 @@ bun install
 bun run demo
 ```
 
-The demo in `demo/pong/` is Pong against the computer and displays the current FPS.
-Use Up and Down to move your paddle and Escape to quit. SDL needs a working
-desktop display. The native SDL and Canvas dependencies support macOS, Windows, and
-Linux; their platform-specific binaries must be available during installation.
-The SDL binding currently uses an SDL 3 prerelease.
+Run `bun run demo:pong` for Pong against the computer, or `bun run demo:chess`
+for two-player chess. In chess, click a piece and then its destination square;
+Escape quits either demo. SDL needs a working desktop display. The native SDL
+and Canvas dependencies support macOS, Windows, and Linux; their platform-specific
+binaries must be available during installation. The SDL binding currently uses
+an SDL 3 prerelease.
 
 ## Make a game
 
