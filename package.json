@@ -1,0 +1,24 @@
+{
+  "name": "ts-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && tsc -p demo",
+    "test": "npm run build && node --test test/*.test.js",
+    "demo": "npm run build && node dist/demo/index.js"
+  },
+  "dependencies": {
+    "@kmamal/sdl": "1.0.0-15",
+    "@napi-rs/canvas": "^1.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}
