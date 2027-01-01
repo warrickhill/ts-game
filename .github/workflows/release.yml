@@ -31,6 +31,8 @@ jobs:
                   bun-version: "1.5.0"
             - run: bun install --frozen-lockfile
             - run: bun test package.test.ts src/index.test.ts
+              env:
+                  SDL_VIDEODRIVER: dummy
             - run: bun run semantic-release
             # Releases made with GITHUB_TOKEN don't fire `release` events, so start publishing here.
             - name: Publish to npm

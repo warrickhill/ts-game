@@ -24,5 +24,7 @@ jobs:
             - name: Check release version
               run: bun -e 'if (process.env.GITHUB_REF_NAME !== `v${require("./package.json").version}`) { console.error("Tag must match package.json version"); process.exit(1) }'
             - run: bun test package.test.ts src/index.test.ts
+              env:
+                  SDL_VIDEODRIVER: dummy
             # npm, not bun: it authenticates through npm trusted publishing (OIDC).
             - run: npm publish --access public
