@@ -85,55 +85,42 @@ npx tsx game.ts
 
 ### Frame loop
 
-- `run(frame)` starts the loop. The callback receives elapsed seconds as `dt`;
-  `dt` is `0` on the first frame.
+- `run(frame)` starts the loop. The callback receives elapsed seconds as `dt`; `dt` is `0` on the first frame.
 - `stop()` pauses the loop.
 - `run()` resumes a stopped loop.
 - `close()` stops the loop and destroys the window.
-- `present()` sends the current canvas pixels to the window. It is not needed
-  when `run()` is active because every frame is presented automatically.
+- `present()` sends the current canvas pixels to the window. It is not needed when `run()` is active because every frame is presented automatically.
 
 ### Drawing
 
-`game.context` is a Canvas 2D context, and `game.width` and `game.height` contain
-the configured logical dimensions. Resizing the window does not resize the canvas:
-the canvas is scaled to fill the window.
+`game.context` is a Canvas 2D context, and `game.width` and `game.height` contain the configured logical dimensions.
+Resizing the window does not resize the canvas: the canvas is scaled to fill the window.
 
 ### Window and displays
 
-- `getDisplays()` returns the available SDL displays, including their IDs, names,
-  geometry, usable bounds, scale, orientation, current mode, and supported modes.
-  `game.display` is the current display or `null`. Display IDs can change when
-  displays are disconnected.
-- `setWindowMode(mode)` switches between `"windowed"` (decorated),
-  `"borderless"` (undecorated window), and desktop `"fullscreen"`.
-- `setWindowSize(width, height)` and `setWindowPosition(x, y)` request window
-  size and desktop position in display points. `windowSize` and `windowPosition`
-  report the actual window geometry. `setResizable(boolean)` controls interactive
-  resizing.
-- `setRelativeMouseMode(relative)` enables or disables captured relative mouse
-  movement for games that switch between looking and UI interaction.
-- `tileWindow(column, row, columns, rows, displayId?)` places a decorated
-  window in a zero-based grid over the display's usable area. The current display
-  is used when `displayId` is omitted.
-- `setTitle(title)` updates the title. `setIcon(width, height, pixels)` accepts
-  tightly packed RGBA bytes as a `Uint8Array`.
-- `setVsync(interval)` selects an SDL renderer interval: `0` disables vsync,
-  `1` synchronizes each refresh, `-1` requests adaptive vsync, and positive
-  integers select refresh intervals. `game.vsync` reports the actual interval.
+- `getDisplays()` returns the available SDL displays, including their IDs, names, geometry, usable bounds, scale, orientation, current mode, and supported modes.
+  `game.display` is the current display or `null`.
+  Display IDs can change when displays are disconnected.
+- `setWindowMode(mode)` switches between `"windowed"` (decorated), `"borderless"` (undecorated window), and desktop `"fullscreen"`.
+- `setWindowSize(width, height)` and `setWindowPosition(x, y)` request window size and desktop position in display points.
+  `windowSize` and `windowPosition` report the actual window geometry.
+  `setResizable(boolean)` controls interactive resizing.
+- `setRelativeMouseMode(relative)` enables or disables captured relative mouse movement for games that switch between looking and UI interaction.
+- `tileWindow(column, row, columns, rows, displayId?)` places a decorated window in a zero-based grid over the display's usable area.
+  The current display is used when `displayId` is omitted.
+- `setTitle(title)` updates the title.
+  `setIcon(width, height, pixels)` accepts tightly packed RGBA bytes as a `Uint8Array`.
+- `setVsync(interval)` selects an SDL renderer interval: `0` disables vsync, `1` synchronizes each refresh, `-1` requests adaptive vsync, and positive integers select refresh intervals.
+  `game.vsync` reports the actual interval.
 
-Display, window-manager, and renderer support varies by platform. Unsupported
-operations may throw, and window geometry changes may be asynchronous or adjusted
-by the window manager.
+Display, window-manager, and renderer support varies by platform.
+Unsupported operations may throw, and window geometry changes may be asynchronous or adjusted by the window manager.
 
 ### Keyboard and mouse
 
-- `isKeyDown(key)` checks a held key. SDL names include `"left"`, `"right"`,
-  `" "` (space), and `"escape"`.
-- `mouse` contains the latest window-relative `{ x, y }` position in window
-  points, not logical canvas coordinates when the window is scaled.
-- `isMouseButtonDown(button)` checks a held SDL mouse button number
-  (`1` is typically the left button).
+- `isKeyDown(key)` checks a held key. SDL names include `"left"`, `"right"`, `" "` (space), and `"escape"`.
+- `mouse` contains the latest window-relative `{ x, y }` position in window points, not logical canvas coordinates when the window is scaled.
+- `isMouseButtonDown(button)` checks a held SDL mouse button number (`1` is typically the left button).
 - `consumeMouseMotion()` returns accumulated relative mouse movement and clears it.
   This is useful with `relativeMouse: true`.
 
