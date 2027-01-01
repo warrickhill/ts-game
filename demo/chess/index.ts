@@ -1,4 +1,4 @@
-import { Game } from "ts-game"
+import { Game } from "../../src"
 import { ChessGame, type PieceColor, type PieceType } from "./chess.js"
 
 const CELL_SIZE = 80

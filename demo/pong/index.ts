@@ -1,4 +1,4 @@
-import { Game } from "ts-game"
+import { Game } from "../../src"
 import {
     BALL_SIZE,
     HEIGHT,

@@ -1,4 +1,4 @@
-import { Game } from "ts-game"
+import { Game } from "../../src"
 import { BALLOON_RADIUS_X, BALLOON_RADIUS_Y, BalloonMaze } from "./fps.js"
 
 const WIDTH = 1280
