@@ -1,10 +1,11 @@
-import { expect, test } from "bun:test"
+import { expect, spyOn, test } from "bun:test"
 
 process.env.SDL_VIDEODRIVER = "dummy"
 
 test("arena fits its fixed scene into a wide window", async () => {
     const { Game } = await import("../../src/index.ts")
     const originalRun = Game.prototype.run
+    const setIcon = spyOn(Game.prototype, "setIcon").mockImplementation(() => {})
     const windowSize = Object.getOwnPropertyDescriptor(Game.prototype, "windowSize")
     const transforms: number[][] = []
 
@@ -38,6 +39,7 @@ test("arena fits its fixed scene into a wide window", async () => {
         ).toBe(true)
     } finally {
         Game.prototype.run = originalRun
+        setIcon.mockRestore()
         if (windowSize) Object.defineProperty(Game.prototype, "windowSize", windowSize)
     }
 })
