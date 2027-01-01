@@ -8,7 +8,7 @@ Existing basic windowing, keyboard/mouse state, frame timing, relative mouse mot
 - [ ] **Audio mixing and streamed music** - Add loading and playback for sound effects and music, with volume, looping, pause/resume, channel, and completion controls.
       This is needed because almost every nontrivial game needs independent effects and background audio.
       Pygame provides `pygame.mixer` and `pygame.mixer.music`.
-- [ ] **Image loading, saving, and Surfaces** - Add a texture/surface abstraction that can load PNG/JPEG etc., draw surfaces, set transparency, copy/scale them, and save output.
+- [x] **Image loading, saving, and Surfaces** - Add a texture/surface abstraction that can load PNG/JPEG etc., draw surfaces, set transparency, copy/scale them, and save output.
       This is needed for sprites, backgrounds, UI assets, and off-screen rendering.
       Pygame provides `pygame.image`, `pygame.Surface`, and `pygame.display`.
 - [ ] **Font loading and text rendering** - Add bitmap/vector font loading, text measurement, single- and multi-line rendering, and color/alignment options.
@@ -41,7 +41,7 @@ Existing basic windowing, keyboard/mouse state, frame timing, relative mouse mot
 - [ ] **Surface transforms** - Add rotate, flip, scale, smoothscale, resize, subsurface, threshold, and chop operations.
       These are needed for animation, camera zoom, sprites, and display adaptation.
       Pygame provides `pygame.transform`.
-- [ ] **Window and display controls** - Add fullscreen/borderless/tiled modes, window resizing and position changes, icon/title updates, multiple displays, vsync mode selection, and display metadata.
+- [x] **Window and display controls** - Add fullscreen/borderless/tiled modes, window resizing and position changes, icon/title updates, multiple displays, vsync mode selection, and display metadata.
       These features are needed for settings, desktop integration, and platform support.
       Pygame provides `pygame.display`.
 - [ ] **Time and scheduling utilities** - Add named timers, delayed callbacks, elapsed time, frame-clock helpers, pause-aware timers, and an event queue for periodic tasks.

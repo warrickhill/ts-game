@@ -3,7 +3,7 @@ import { expect, spyOn, test } from "bun:test"
 process.env.SDL_VIDEODRIVER = "dummy"
 
 test("draws to a canvas and presents it to the window", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24, title: "Test" })
     try {
         game.context.fillStyle = "#ff0000"
@@ -17,7 +17,7 @@ test("draws to a canvas and presents it to the window", async () => {
 
 test("presents a resized canvas at its current resolution", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     const window = sdl.video.windows.at(-1)!
     try {
@@ -35,7 +35,7 @@ test("presents a resized canvas at its current resolution", async () => {
 })
 
 test("resizes the canvas to the window between frames", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     try {
         game.run(() => {
@@ -52,7 +52,7 @@ test("resizes the canvas to the window between frames", async () => {
 })
 
 test("fits a scene into the canvas and maps points back into it", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 80, height: 40 })
     const pixel = (x: number) => [...game.context.getImageData(x, 20, 1, 1).data]
     try {
@@ -72,7 +72,7 @@ test("fits a scene into the canvas and maps points back into it", async () => {
 
 test("tracks keyboard and mouse state and clears held input on blur", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     const window = sdl.video.windows.at(-1)!
     try {
@@ -110,7 +110,7 @@ test("tracks keyboard and mouse state and clears held input on blur", async () =
 
 test("relative mouse movement accumulates until read and is cleared on blur", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24, relativeMouse: true })
     const window = sdl.video.windows.at(-1)!
     try {
@@ -156,7 +156,7 @@ test("relative mouse movement accumulates until read and is cleared on blur", as
 })
 
 test("runs frames with elapsed seconds and stops when closed", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24, fps: 60 })
     const deltas: number[] = []
     await new Promise<void>((resolve, reject) => {
@@ -179,7 +179,7 @@ test("runs frames with elapsed seconds and stops when closed", async () => {
 })
 
 test("does not throttle frames when fps is omitted", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     const originalSetTimeout = globalThis.setTimeout
     let scheduledDelay: number | undefined
@@ -198,7 +198,7 @@ test("does not throttle frames when fps is omitted", async () => {
 })
 
 test("a frame error stops the loop and is not swallowed", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     try {
         expect(() =>
@@ -213,14 +213,14 @@ test("a frame error stops the loop and is not swallowed", async () => {
 })
 
 test("rejects invalid window dimensions and frame rates", async () => {
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     expect(() => new Game({ width: 0, height: 20 })).toThrow(/width/i)
     expect(() => new Game({ width: 20, height: 20, fps: 0 })).toThrow(/fps/i)
 })
 
 test("exposes displays and controls window size, position, title, and icon", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game, getDisplays } = await import("./index.ts")
+    const { Game, getDisplays } = await import("./game.ts")
     const displays = getDisplays()
     expect(displays.length).toBeGreaterThan(0)
     expect(displays[0].geometry.width).toBeGreaterThan(0)
@@ -268,7 +268,7 @@ test("exposes displays and controls window size, position, title, and icon", asy
 
 test("switches window modes and validates invalid modes", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     const window = sdl.video.windows.at(-1)!
     try {
@@ -292,7 +292,7 @@ test("switches window modes and validates invalid modes", async () => {
 
 test("tiles windows within the selected display's usable area", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
-    const { Game } = await import("./index.ts")
+    const { Game } = await import("./game.ts")
     const game = new Game({ width: 32, height: 24 })
     const window = sdl.video.windows.at(-1)!
     const actualDisplay = sdl.video.displays[0]

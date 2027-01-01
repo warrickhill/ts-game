@@ -112,6 +112,30 @@ game.run(() => {
 
 `drawScene(width, height, draw, background?)` clips drawing to the scene, fills the rest of the canvas with `background` (default `"black"`), and restores the context state afterwards.
 
+### Images and surfaces
+
+`Surface` provides reusable off-screen image surfaces:
+
+```ts
+import { Surface, loadSurface, saveSurface } from "@warrickhill/ts-game"
+
+const sprite = await loadSurface("sprite.png")
+const scaled = sprite.scale(64, 64)
+const copy = sprite.copy({ x: 0, y: 0, width: 32, height: 32 })
+scaled.setAlpha(128)
+
+game.context.save()
+game.context.globalAlpha = scaled.alpha / 255
+game.context.drawImage(scaled.canvas, 10, 20)
+game.context.restore()
+await saveSurface(scaled, "scaled.jpg")
+```
+
+`loadSurface(source)` loads PNG, JPEG, and other formats supported by `@napi-rs/canvas`.
+`saveSurface(surface, path, format?)` saves PNG or JPEG by extension, or to an explicit `"png"`, `"jpeg"`, `"jpg"`, `"webp"`, `"avif"`, or `"gif"` format.
+`Surface.load`, `surface.save`, `surface.copy`, `surface.scale`, `surface.blit`, `surface.draw`, `surface.setAlpha`, and `surface.setColorKey` provide reusable surface operations.
+Surface alpha is applied by `blit` and `draw`; when drawing its canvas directly, set the context's `globalAlpha` as shown above.
+
 ### Window and displays
 
 - `getDisplays()` returns the available SDL displays, including their IDs, names, geometry, usable bounds, scale, orientation, current mode, and supported modes.
@@ -159,11 +183,13 @@ Run the demos:
 bun run demo:fps
 bun run demo:pong
 bun run demo:chess
+bun run demo:arena
 ```
 
 - **FPS**: WASD moves, the mouse looks and aims, Space or left click shoots, and R creates a new maze. The view fills the window, showing more to the sides as it gets wider.
 - **Pong**: play against the computer.
 - **Chess**: two-player chess. Click a piece, then its destination square.
+- **Arena**: survive waves of enemies with WASD or arrows, mouse aiming, and click or Space to fire. Use P to pause, F for fullscreen, B for borderless, V for vsync, and R to restart.
 
 Press Escape to quit a demo.
 
