@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { expect, spyOn, test } from "bun:test"
 
 process.env.SDL_VIDEODRIVER = "dummy"
 
@@ -157,4 +157,99 @@ test("rejects invalid window dimensions and frame rates", async () => {
     const { Game } = await import("./index.ts")
     expect(() => new Game({ width: 0, height: 20 })).toThrow(/width/i)
     expect(() => new Game({ width: 20, height: 20, fps: 0 })).toThrow(/fps/i)
+})
+
+test("exposes displays and controls window size, position, title, and icon", async () => {
+    const { default: sdl } = await import("@kmamal/sdl")
+    const { Game, getDisplays } = await import("./index.ts")
+    const displays = getDisplays()
+    expect(displays.length).toBeGreaterThan(0)
+    expect(displays[0].geometry.width).toBeGreaterThan(0)
+    const game = new Game({
+        width: 32,
+        height: 24,
+        displayId: displays[0].id,
+        resizable: true,
+        vsync: 0,
+    })
+    const window = sdl.video.windows.at(-1)!
+    try {
+        expect(game.display?.id).toBe(displays[0].id)
+        expect(window.resizable).toBe(true)
+        expect(game.vsync).toBe(0)
+        game.setWindowSize(80, 60)
+        game.setWindowPosition(10, 20)
+        expect(game.windowSize).toEqual({ width: 80, height: 60 })
+        expect(game.windowPosition).toEqual({ x: 10, y: 20 })
+        expect([game.width, game.height]).toEqual([32, 24])
+        game.present()
+        game.setTitle("Changed")
+        expect(window.title).toBe("Changed")
+        const resizable = spyOn(window, "setResizable").mockImplementation(() => {})
+        game.setResizable(false)
+        expect(resizable).toHaveBeenCalledWith(false)
+        resizable.mockRestore()
+        const icon = spyOn(window, "setIcon").mockImplementation(() => {})
+        game.setIcon(1, 1, new Uint8Array([1, 2, 3, 4]))
+        expect(icon).toHaveBeenCalledWith(1, 1, 4, "rgba32", Buffer.from([1, 2, 3, 4]))
+        icon.mockRestore()
+        const vsync = spyOn(window, "setVsync").mockImplementation(() => {})
+        game.setVsync(-1)
+        expect(vsync).toHaveBeenCalledWith(-1)
+        vsync.mockRestore()
+    } finally {
+        game.close()
+    }
+    expect(() => new Game({ width: 32, height: 24, displayId: -1 })).toThrow(/display/i)
+})
+
+test("switches window modes and validates invalid modes", async () => {
+    const { default: sdl } = await import("@kmamal/sdl")
+    const { Game } = await import("./index.ts")
+    const game = new Game({ width: 32, height: 24 })
+    const window = sdl.video.windows.at(-1)!
+    try {
+        const fullscreen = spyOn(window, "setFullscreen").mockImplementation(() => {})
+        const borderless = spyOn(window, "setBorderless").mockImplementation(() => {})
+        game.setWindowMode("borderless")
+        expect(fullscreen).toHaveBeenLastCalledWith(false)
+        expect(borderless).toHaveBeenLastCalledWith(true)
+        game.setWindowMode("fullscreen")
+        expect(fullscreen).toHaveBeenLastCalledWith(true)
+        game.setWindowMode("windowed")
+        expect(fullscreen).toHaveBeenLastCalledWith(false)
+        expect(() => game.setWindowMode("invalid" as never)).toThrow(/mode/i)
+        fullscreen.mockRestore()
+        borderless.mockRestore()
+    } finally {
+        game.close()
+    }
+    expect(() => new Game({ width: 32, height: 24, mode: "invalid" as never })).toThrow(/mode/i)
+})
+
+test("tiles windows within the selected display's usable area", async () => {
+    const { default: sdl } = await import("@kmamal/sdl")
+    const { Game } = await import("./index.ts")
+    const game = new Game({ width: 32, height: 24 })
+    const window = sdl.video.windows.at(-1)!
+    const actualDisplay = sdl.video.displays[0]
+    const displays = spyOn(sdl.video, "displays", "get").mockReturnValue([
+        actualDisplay,
+        { ...actualDisplay, id: 123, usable: { x: -101, y: 20, width: 101, height: 79 } },
+    ])
+    try {
+        const size = spyOn(window, "setSize").mockImplementation(() => {})
+        const position = spyOn(window, "setPosition").mockImplementation(() => {})
+        game.tileWindow(1, 1, 2, 2, 123)
+        expect(size).toHaveBeenCalledWith(51, 40)
+        expect(position).toHaveBeenCalledWith(-51, 59)
+        expect(() => game.tileWindow(2, 0, 2, 1, 123)).toThrow(/tile/i)
+        expect(() => game.tileWindow(0, 0, 102, 1, 123)).toThrow(/tile/i)
+        expect(() => game.tileWindow(0, 0, 1, 1, -1)).toThrow(/display/i)
+        size.mockRestore()
+        position.mockRestore()
+    } finally {
+        displays.mockRestore()
+        game.close()
+    }
 })

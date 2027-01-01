@@ -71,13 +71,17 @@ npx tsx game.ts
 
 `GameOptions`:
 
-| Option          | Type      | Required | Description                                           |
-| --------------- | --------- | -------- | ----------------------------------------------------- |
-| `width`         | `number`  | Yes      | Positive integer window and canvas width              |
-| `height`        | `number`  | Yes      | Positive integer window and canvas height             |
-| `title`         | `string`  | No       | Window title; defaults to `"TS Game"`                 |
-| `fps`           | `number`  | No       | Target frame rate; omit it to run as fast as possible |
-| `relativeMouse` | `boolean` | No       | Enable captured relative mouse movement               |
+| Option          | Type                                         | Required | Description                                           |
+| --------------- | -------------------------------------------- | -------- | ----------------------------------------------------- |
+| `width`         | `number`                                     | Yes      | Positive integer window and canvas width              |
+| `height`        | `number`                                     | Yes      | Positive integer window and canvas height             |
+| `title`         | `string`                                     | No       | Window title; defaults to `"TS Game"`                 |
+| `fps`           | `number`                                     | No       | Target frame rate; omit it to run as fast as possible |
+| `relativeMouse` | `boolean`                                    | No       | Enable captured relative mouse movement               |
+| `displayId`     | `number`                                     | No       | Display ID from `getDisplays()`                       |
+| `mode`          | `"windowed" \| "borderless" \| "fullscreen"` | No       | Initial window mode; defaults to `"windowed"`         |
+| `resizable`     | `boolean`                                    | No       | Allow interactive window resizing; defaults to false  |
+| `vsync`         | `number`                                     | No       | SDL vsync interval; defaults to `0` (off)             |
 
 ### Frame loop
 
@@ -92,13 +96,40 @@ npx tsx game.ts
 ### Drawing
 
 `game.context` is a Canvas 2D context, and `game.width` and `game.height` contain
-the configured dimensions.
+the configured logical dimensions. Resizing the window does not resize the canvas:
+the canvas is scaled to fill the window.
+
+### Window and displays
+
+- `getDisplays()` returns the available SDL displays, including their IDs, names,
+  geometry, usable bounds, scale, orientation, current mode, and supported modes.
+  `game.display` is the current display or `null`. Display IDs can change when
+  displays are disconnected.
+- `setWindowMode(mode)` switches between `"windowed"` (decorated),
+  `"borderless"` (undecorated window), and desktop `"fullscreen"`.
+- `setWindowSize(width, height)` and `setWindowPosition(x, y)` request window
+  size and desktop position in display points. `windowSize` and `windowPosition`
+  report the actual window geometry. `setResizable(boolean)` controls interactive
+  resizing.
+- `tileWindow(column, row, columns, rows, displayId?)` places a decorated
+  window in a zero-based grid over the display's usable area. The current display
+  is used when `displayId` is omitted.
+- `setTitle(title)` updates the title. `setIcon(width, height, pixels)` accepts
+  tightly packed RGBA bytes as a `Uint8Array`.
+- `setVsync(interval)` selects an SDL renderer interval: `0` disables vsync,
+  `1` synchronizes each refresh, `-1` requests adaptive vsync, and positive
+  integers select refresh intervals. `game.vsync` reports the actual interval.
+
+Display, window-manager, and renderer support varies by platform. Unsupported
+operations may throw, and window geometry changes may be asynchronous or adjusted
+by the window manager.
 
 ### Keyboard and mouse
 
 - `isKeyDown(key)` checks a held key. SDL names include `"left"`, `"right"`,
   `" "` (space), and `"escape"`.
-- `mouse` contains the latest window-relative `{ x, y }` position.
+- `mouse` contains the latest window-relative `{ x, y }` position in window
+  points, not logical canvas coordinates when the window is scaled.
 - `isMouseButtonDown(button)` checks a held SDL mouse button number
   (`1` is typically the left button).
 - `consumeMouseMotion()` returns accumulated relative mouse movement and clears it.

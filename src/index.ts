@@ -2,12 +2,23 @@ import sdl from "@kmamal/sdl"
 import type { Sdl } from "@kmamal/sdl"
 import { createCanvas } from "@napi-rs/canvas"
 
+export type Display = Sdl.Video.Display
+export type WindowMode = "windowed" | "borderless" | "fullscreen"
+
+export function getDisplays(): Display[] {
+    return sdl.video.displays
+}
+
 export interface GameOptions {
     width: number
     height: number
     title?: string
     fps?: number
     relativeMouse?: boolean
+    displayId?: number
+    mode?: WindowMode
+    resizable?: boolean
+    vsync?: number
 }
 
 export class Game {
@@ -25,19 +36,43 @@ export class Game {
     private running = false
     private generation = 0
 
-    constructor({ width, height, title = "TS Game", fps, relativeMouse = false }: GameOptions) {
+    constructor({
+        width,
+        height,
+        title = "TS Game",
+        fps,
+        relativeMouse = false,
+        displayId,
+        mode = "windowed",
+        resizable = false,
+        vsync = 0,
+    }: GameOptions) {
         if (!Number.isInteger(width) || width <= 0)
             throw new RangeError("width must be a positive integer")
         if (!Number.isInteger(height) || height <= 0)
             throw new RangeError("height must be a positive integer")
         if (fps !== undefined && (!Number.isFinite(fps) || fps <= 0))
             throw new RangeError("fps must be positive and finite")
+        if (!["windowed", "borderless", "fullscreen"].includes(mode))
+            throw new RangeError("invalid window mode")
+        const display =
+            displayId === undefined ? undefined : getDisplays().find(({ id }) => id === displayId)
+        if (displayId !== undefined && !display) throw new RangeError("display not found")
 
         this.width = width
         this.height = height
         this.fps = fps
         this.context = createCanvas(width, height).getContext("2d")
-        this.window = sdl.video.createWindow({ width, height, title, vsync: 0 })
+        this.window = sdl.video.createWindow({
+            width,
+            height,
+            title,
+            display,
+            fullscreen: mode === "fullscreen",
+            borderless: mode === "borderless",
+            resizable,
+            vsync,
+        })
         if (relativeMouse) {
             try {
                 this.window.setRelativeMouseMode(true)
@@ -75,6 +110,87 @@ export class Game {
             this.mouseMotion.y = 0
         })
         this.window.on("close", () => this.stop())
+    }
+
+    get windowSize(): { width: number; height: number } {
+        return { width: this.window.width, height: this.window.height }
+    }
+
+    get windowPosition(): { x: number; y: number } {
+        return { x: this.window.x, y: this.window.y }
+    }
+
+    get display(): Display | null {
+        return this.window.display
+    }
+
+    get vsync(): number | null {
+        return this.window.vsync
+    }
+
+    setVsync(vsync: number): void {
+        this.window.setVsync(vsync)
+    }
+
+    setWindowMode(mode: WindowMode): void {
+        if (!["windowed", "borderless", "fullscreen"].includes(mode))
+            throw new RangeError("invalid window mode")
+        this.window.setFullscreen(mode === "fullscreen")
+        if (this.window.borderless !== (mode === "borderless"))
+            this.window.setBorderless(mode === "borderless")
+    }
+
+    setWindowSize(width: number, height: number): void {
+        this.window.setSize(width, height)
+    }
+
+    setWindowPosition(x: number, y: number): void {
+        this.window.setPosition(x, y)
+    }
+
+    setResizable(resizable: boolean): void {
+        this.window.setResizable(resizable)
+    }
+
+    setTitle(title: string): void {
+        this.window.setTitle(title)
+    }
+
+    setIcon(width: number, height: number, pixels: Uint8Array): void {
+        this.window.setIcon(width, height, width * 4, "rgba32", Buffer.from(pixels))
+    }
+
+    tileWindow(
+        column: number,
+        row: number,
+        columns: number,
+        rows: number,
+        displayId = this.display?.id,
+    ): void {
+        if (
+            !Number.isSafeInteger(columns) ||
+            !Number.isSafeInteger(rows) ||
+            columns <= 0 ||
+            rows <= 0 ||
+            !Number.isSafeInteger(column) ||
+            !Number.isSafeInteger(row) ||
+            column < 0 ||
+            column >= columns ||
+            row < 0 ||
+            row >= rows
+        )
+            throw new RangeError("invalid tile grid or position")
+        const display = getDisplays().find(({ id }) => id === displayId)
+        if (!display) throw new RangeError("display not found")
+        const { x, y, width, height } = display.usable
+        if (columns > width || rows > height) throw new RangeError("tile is too small")
+        const left = Math.floor((column * width) / columns)
+        const top = Math.floor((row * height) / rows)
+        const right = Math.floor(((column + 1) * width) / columns)
+        const bottom = Math.floor(((row + 1) * height) / rows)
+        this.setWindowMode("windowed")
+        this.setWindowSize(right - left, bottom - top)
+        this.setWindowPosition(x + left, y + top)
     }
 
     isKeyDown(key: string): boolean {
