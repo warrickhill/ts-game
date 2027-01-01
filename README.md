@@ -112,6 +112,26 @@ game.run(() => {
 
 `drawScene(width, height, draw, background?)` clips drawing to the scene, fills the rest of the canvas with `background` (default `"black"`), and restores the context state afterwards.
 
+### Images and surfaces
+
+`Surface` provides reusable off-screen image surfaces:
+
+```ts
+import { Surface, loadSurface, saveSurface } from "@warrickhill/ts-game"
+
+const sprite = await loadSurface("sprite.png")
+const scaled = sprite.scale(64, 64)
+const copy = sprite.copy({ x: 0, y: 0, width: 32, height: 32 })
+scaled.setAlpha(128)
+
+game.context.drawImage(scaled.canvas, 10, 20)
+await saveSurface(scaled, "scaled.jpg")
+```
+
+`loadSurface(source)` loads PNG, JPEG, and other formats supported by `@napi-rs/canvas`.
+`saveSurface(surface, path, format?)` saves PNG or JPEG by extension, or to an explicit `"png"`, `"jpeg"`, `"jpg"`, `"webp"`, `"avif"`, or `"gif"` format.
+`Surface.load`, `surface.save`, `surface.copy`, `surface.scale`, `surface.blit`, `surface.draw`, `surface.setAlpha`, and `surface.setColorKey` provide reusable surface operations.
+
 ### Window and displays
 
 - `getDisplays()` returns the available SDL displays, including their IDs, names, geometry, usable bounds, scale, orientation, current mode, and supported modes.
