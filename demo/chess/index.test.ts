@@ -10,9 +10,13 @@ test("fits the chess scene into a wide window without stretching the board", asy
     const canvasSizes: number[][] = []
 
     Game.prototype.run = function (frame) {
+        const fillText = this.context.fillText.bind(this.context)
+        this.context.fillText = (...args) => {
+            const { a, b, c, d, e, f } = this.context.getTransform()
+            transforms.push([a, b, c, d, e, f])
+            return fillText(...args)
+        }
         frame(0)
-        const { a, b, c, d, e, f } = this.context.getTransform()
-        transforms.push([a, b, c, d, e, f])
         canvasSizes.push([this.context.canvas.width, this.context.canvas.height])
         this.close()
     }

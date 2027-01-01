@@ -40,28 +40,17 @@ game.run(() => {
         return
     }
 
-    const { width: windowWidth, height: windowHeight } = game.windowSize
-    const ctx = game.context
-    if (ctx.canvas.width !== windowWidth || ctx.canvas.height !== windowHeight) {
-        ctx.canvas.width = windowWidth
-        ctx.canvas.height = windowHeight
-    }
-    const scale = Math.min(windowWidth / WIDTH, windowHeight / HEIGHT)
-    const offsetX = (windowWidth - WIDTH * scale) / 2
-    const offsetY = (windowHeight - HEIGHT * scale) / 2
-
     const mouseDown = game.isMouseButtonDown(1)
     if (mouseDown && !wasMouseDown) {
-        const column = Math.floor((game.mouse.x - offsetX) / (CELL_SIZE * scale))
-        const row = Math.floor(((game.mouse.y - offsetY) / scale - BOARD_TOP) / CELL_SIZE)
-        chess.clickSquare(column, row)
+        const { x, y } = game.toScene(game.mouse, WIDTH, HEIGHT)
+        chess.clickSquare(Math.floor(x / CELL_SIZE), Math.floor((y - BOARD_TOP) / CELL_SIZE))
     }
     wasMouseDown = mouseDown
 
-    ctx.resetTransform()
-    ctx.fillStyle = "#172033"
-    ctx.fillRect(0, 0, windowWidth, windowHeight)
-    ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY)
+    game.drawScene(WIDTH, HEIGHT, drawBoard, "#172033")
+})
+
+function drawBoard(ctx: Game["context"]): void {
     const status = chess.status
     ctx.fillStyle = "#f4f0e8"
     ctx.font = "20px sans-serif"
@@ -119,4 +108,4 @@ game.run(() => {
         }
     }
     ctx.textBaseline = "alphabetic"
-})
+}

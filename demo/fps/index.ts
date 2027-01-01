@@ -5,7 +5,6 @@ const WIDTH = 1280
 const HEIGHT = 720
 const COLUMN = 4
 const PLANE = Math.tan(Math.PI / 6)
-const PROJECTION = WIDTH / (2 * PLANE)
 const game = new Game({
     width: WIDTH,
     height: HEIGHT,
@@ -36,12 +35,10 @@ game.run((dt) => {
 
     const mouseDown = game.isMouseButtonDown(1)
     if (paused) {
-        const { width, height } = game.windowSize
-        const mouseX = (game.mouse.x * WIDTH) / width
-        const mouseY = (game.mouse.y * HEIGHT) / height
-        const left = WIDTH / 2 - 90
-        const right = WIDTH / 2 + 90
-        const top = HEIGHT / 2 + 28
+        const { x: mouseX, y: mouseY } = game.mouse
+        const left = game.width / 2 - 90
+        const right = game.width / 2 + 90
+        const top = game.height / 2 + 28
         const bottom = top + 52
         if (
             mouseDown &&
@@ -81,18 +78,21 @@ game.run((dt) => {
     }
 
     const ctx = game.context
-    const horizon = HEIGHT / 2 + maze.pitch * PROJECTION
+    const { width, height: viewHeight } = game
+    // Scaling by height keeps the vertical view fixed; wider windows see more to the sides.
+    const projection = (viewHeight * (WIDTH / HEIGHT)) / (2 * PLANE)
+    const horizon = viewHeight / 2 + maze.pitch * projection
     ctx.fillStyle = "#263955"
-    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    ctx.fillRect(0, 0, width, viewHeight)
     ctx.fillStyle = "#26352f"
-    ctx.fillRect(0, Math.max(0, horizon), WIDTH, Math.max(0, HEIGHT - horizon))
+    ctx.fillRect(0, Math.max(0, horizon), width, Math.max(0, viewHeight - horizon))
 
     const depths: number[] = []
-    for (let x = 0; x < WIDTH; x += COLUMN) {
-        const offset = Math.atan(((x + COLUMN / 2 - WIDTH / 2) / (WIDTH / 2)) * PLANE)
+    for (let x = 0; x < width; x += COLUMN) {
+        const offset = Math.atan((x + COLUMN / 2 - width / 2) / projection)
         const depth = maze.castRay(maze.angle + offset) * Math.cos(offset)
         depths.push(depth)
-        const height = PROJECTION / Math.max(depth, 0.01)
+        const height = projection / Math.max(depth, 0.01)
         const shade = Math.max(35, Math.floor(190 / (1 + depth * 0.18)))
         ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.9)}, ${Math.floor(shade * 0.76)})`
         ctx.fillRect(x, horizon - height / 2, COLUMN, height)
@@ -112,9 +112,9 @@ game.run((dt) => {
         .sort((a, b) => b.depth - a.depth)
 
     for (const balloon of balloons) {
-        const centerX = WIDTH / 2 + (balloon.side * PROJECTION) / balloon.depth
-        const radiusX = (BALLOON_RADIUS_X * PROJECTION) / balloon.depth
-        const radiusY = (BALLOON_RADIUS_Y * PROJECTION) / balloon.depth
+        const centerX = width / 2 + (balloon.side * projection) / balloon.depth
+        const radiusX = (BALLOON_RADIUS_X * projection) / balloon.depth
+        const radiusY = (BALLOON_RADIUS_Y * projection) / balloon.depth
         const centerY = horizon - radiusY * 0.2
         const start = Math.max(0, Math.floor((centerX - radiusX) / COLUMN))
         const end = Math.min(depths.length - 1, Math.floor((centerX + radiusX) / COLUMN))
@@ -131,10 +131,10 @@ game.run((dt) => {
     ctx.strokeStyle = "#ffffff"
     ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.moveTo(WIDTH / 2 - 9, HEIGHT / 2)
-    ctx.lineTo(WIDTH / 2 + 9, HEIGHT / 2)
-    ctx.moveTo(WIDTH / 2, HEIGHT / 2 - 9)
-    ctx.lineTo(WIDTH / 2, HEIGHT / 2 + 9)
+    ctx.moveTo(width / 2 - 9, viewHeight / 2)
+    ctx.lineTo(width / 2 + 9, viewHeight / 2)
+    ctx.moveTo(width / 2, viewHeight / 2 - 9)
+    ctx.lineTo(width / 2, viewHeight / 2 + 9)
     ctx.stroke()
     ctx.fillStyle = "#ffffff"
     ctx.textAlign = "left"
@@ -144,30 +144,30 @@ game.run((dt) => {
     ctx.fillText(
         "WASD move | Mouse look | Click or Space shoot | R new maze | Esc quit",
         20,
-        HEIGHT - 20,
+        viewHeight - 20,
     )
     if (maze.balloons.length === 0) {
         ctx.textAlign = "center"
         ctx.font = "32px sans-serif"
-        ctx.fillText("All balloons popped! Press R for a new maze", WIDTH / 2, 75)
+        ctx.fillText("All balloons popped! Press R for a new maze", width / 2, 75)
     }
 
     if (paused) {
         ctx.fillStyle = "rgba(23, 32, 51, 0.82)"
-        ctx.fillRect(0, 0, WIDTH, HEIGHT)
+        ctx.fillRect(0, 0, width, viewHeight)
         ctx.fillStyle = "#ffffff"
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
         ctx.font = "48px sans-serif"
-        ctx.fillText("Paused", WIDTH / 2, HEIGHT / 2 - 38)
+        ctx.fillText("Paused", width / 2, viewHeight / 2 - 38)
 
-        const left = WIDTH / 2 - 90
-        const top = HEIGHT / 2 + 28
+        const left = width / 2 - 90
+        const top = viewHeight / 2 + 28
         ctx.fillStyle = "#65d4b0"
         ctx.fillRect(left, top, 180, 52)
         ctx.fillStyle = "#172033"
         ctx.font = "24px sans-serif"
-        ctx.fillText("Resume", WIDTH / 2, top + 26)
+        ctx.fillText("Resume", width / 2, top + 26)
         ctx.textBaseline = "alphabetic"
     }
 })

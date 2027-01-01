@@ -81,11 +81,12 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
             frame(0.016)
             expect(window.relativeMouseMode).toBe(false)
             this.setWindowSize(800, 540)
+            this.present()
             pausing = false
             window.emit("mouseMove", {
                 type: "mouseMove",
-                x: 340,
-                y: 320,
+                x: 400,
+                y: 420,
                 dx: 0,
                 dy: 0,
                 touch: false,
@@ -94,6 +95,9 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
             clicking = true
             frame(0.016)
             expect(window.relativeMouseMode).toBe(false)
+            // The view reaches the corners instead of leaving bars.
+            const corner = this.context.getImageData(0, 0, 1, 1).data
+            expect([...corner]).not.toEqual([0, 0, 0, 255])
             clicking = false
             frame(0.016)
             window.emit("mouseMove", {

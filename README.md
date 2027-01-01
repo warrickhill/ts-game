@@ -73,8 +73,8 @@ npx tsx game.ts
 
 | Option          | Type                                         | Required | Description                                           |
 | --------------- | -------------------------------------------- | -------- | ----------------------------------------------------- |
-| `width`         | `number`                                     | Yes      | Positive integer window and canvas width              |
-| `height`        | `number`                                     | Yes      | Positive integer window and canvas height             |
+| `width`         | `number`                                     | Yes      | Positive integer initial window width                 |
+| `height`        | `number`                                     | Yes      | Positive integer initial window height                |
 | `title`         | `string`                                     | No       | Window title; defaults to `"TS Game"`                 |
 | `fps`           | `number`                                     | No       | Target frame rate; omit it to run as fast as possible |
 | `relativeMouse` | `boolean`                                    | No       | Enable captured relative mouse movement               |
@@ -93,8 +93,24 @@ npx tsx game.ts
 
 ### Drawing
 
-`game.context` is a Canvas 2D context, and `game.width` and `game.height` contain the configured logical dimensions.
-Resizing the window does not resize the canvas: the canvas is scaled to fill the window.
+`game.context` is a Canvas 2D context, and `game.width` and `game.height` contain its current dimensions.
+The canvas is resized to match the window before each frame and after each `present()`.
+Resizing clears the canvas and resets context state such as `fillStyle`, `font`, and transforms, so set these every frame.
+
+To use the whole window, position things relative to `game.width` and `game.height`.
+To keep a fixed-size layout instead, draw it with `drawScene`, which scales and centres it without stretching, and use `toScene` to convert the mouse position:
+
+```ts
+game.run(() => {
+    const mouse = game.toScene(game.mouse, 640, 480)
+    game.drawScene(640, 480, (context) => {
+        context.fillStyle = "white"
+        context.fillRect(mouse.x - 5, mouse.y - 5, 10, 10)
+    })
+})
+```
+
+`drawScene(width, height, draw, background?)` clips drawing to the scene, fills the rest of the canvas with `background` (default `"black"`), and restores the context state afterwards.
 
 ### Window and displays
 
@@ -119,7 +135,8 @@ Unsupported operations may throw, and window geometry changes may be asynchronou
 ### Keyboard and mouse
 
 - `isKeyDown(key)` checks a held key. SDL names include `"left"`, `"right"`, `" "` (space), and `"escape"`.
-- `mouse` contains the latest window-relative `{ x, y }` position in window points, not logical canvas coordinates when the window is scaled.
+- `mouse` contains the latest window-relative `{ x, y }` position in window points, which are also canvas coordinates.
+  Use `toScene(mouse, width, height)` for coordinates inside a `drawScene` scene.
 - `isMouseButtonDown(button)` checks a held SDL mouse button number (`1` is typically the left button).
 - `consumeMouseMotion()` returns accumulated relative mouse movement and clears it.
   This is useful with `relativeMouse: true`.
@@ -144,7 +161,7 @@ bun run demo:pong
 bun run demo:chess
 ```
 
-- **FPS**: WASD moves, the mouse looks and aims, Space or left click shoots, and R creates a new maze.
+- **FPS**: WASD moves, the mouse looks and aims, Space or left click shoots, and R creates a new maze. The view fills the window, showing more to the sides as it gets wider.
 - **Pong**: play against the computer.
 - **Chess**: two-player chess. Click a piece, then its destination square.
 

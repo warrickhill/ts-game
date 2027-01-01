@@ -34,6 +34,42 @@ test("presents a resized canvas at its current resolution", async () => {
     }
 })
 
+test("resizes the canvas to the window between frames", async () => {
+    const { Game } = await import("./index.ts")
+    const game = new Game({ width: 32, height: 24 })
+    try {
+        game.run(() => {
+            game.stop()
+            game.setWindowSize(80, 60)
+        })
+        game.run(() => {
+            expect([game.width, game.height]).toEqual([80, 60])
+            game.stop()
+        })
+    } finally {
+        game.close()
+    }
+})
+
+test("fits a scene into the canvas and maps points back into it", async () => {
+    const { Game } = await import("./index.ts")
+    const game = new Game({ width: 80, height: 40 })
+    const pixel = (x: number) => [...game.context.getImageData(x, 20, 1, 1).data]
+    try {
+        game.drawScene(10, 10, (context) => {
+            context.fillStyle = "#ff0000"
+            context.fillRect(-10, 0, 30, 10)
+        })
+        expect(pixel(10)).toEqual([0, 0, 0, 255])
+        expect(pixel(40)).toEqual([255, 0, 0, 255])
+        expect(pixel(70)).toEqual([0, 0, 0, 255])
+        expect(game.toScene({ x: 20, y: 0 }, 10, 10)).toEqual({ x: 0, y: 0 })
+        expect(game.toScene({ x: 60, y: 40 }, 10, 10)).toEqual({ x: 10, y: 10 })
+    } finally {
+        game.close()
+    }
+})
+
 test("tracks keyboard and mouse state and clears held input on blur", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
     const { Game } = await import("./index.ts")
@@ -201,11 +237,15 @@ test("exposes displays and controls window size, position, title, and icon", asy
         expect(window.resizable).toBe(true)
         expect(game.vsync).toBe(0)
         game.setWindowSize(80, 60)
-        game.setWindowPosition(10, 20)
         expect(game.windowSize).toEqual({ width: 80, height: 60 })
-        expect(game.windowPosition).toEqual({ x: 10, y: 20 })
-        expect([game.width, game.height]).toEqual([32, 24])
+        // The window manager may move the window, so check the request rather than the result.
+        const position = spyOn(window, "setPosition").mockImplementation(() => {})
+        game.setWindowPosition(10, 20)
+        expect(position).toHaveBeenCalledWith(10, 20)
+        position.mockRestore()
+        expect(game.windowPosition).toEqual({ x: window.x, y: window.y })
         game.present()
+        expect([game.width, game.height]).toEqual([80, 60])
         game.setTitle("Changed")
         expect(window.title).toBe("Changed")
         const resizable = spyOn(window, "setResizable").mockImplementation(() => {})
