@@ -3,7 +3,7 @@ import { expect, test } from "bun:test"
 process.env.SDL_VIDEODRIVER = "dummy"
 
 test("demo displays FPS from frame time, including the first frame", async () => {
-    const { Game } = await import("../../dist/index.js")
+    const { Game } = await import("../../src/index.ts")
     const originalRun = Game.prototype.run
     const readouts: string[] = []
     Game.prototype.run = function (frame) {
@@ -20,7 +20,7 @@ test("demo displays FPS from frame time, including the first frame", async () =>
         }
     }
     try {
-        await import("../../dist/demo/pong/index.js")
+        await import("./index.ts")
         expect(readouts).toEqual(["FPS: --", "FPS: 50"])
     } finally {
         Game.prototype.run = originalRun

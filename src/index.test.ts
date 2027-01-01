@@ -19,7 +19,7 @@ test("tracks keyboard and mouse state and clears held input on blur", async () =
     const { default: sdl } = await import("@kmamal/sdl")
     const { Game } = await import("./index.ts")
     const game = new Game({ width: 32, height: 24 })
-    const window = sdl.video.windows.at(-1)
+    const window = sdl.video.windows.at(-1)!
     try {
         const key = {
             key: "left",
@@ -57,7 +57,7 @@ test("relative mouse movement accumulates until read and is cleared on blur", as
     const { default: sdl } = await import("@kmamal/sdl")
     const { Game } = await import("./index.ts")
     const game = new Game({ width: 32, height: 24, relativeMouse: true })
-    const window = sdl.video.windows.at(-1)
+    const window = sdl.video.windows.at(-1)!
     try {
         expect(window.relativeMouseMode).toBe(true)
         window.emit("mouseMove", {
@@ -100,7 +100,7 @@ test("runs frames with elapsed seconds and stops when closed", async () => {
     const { Game } = await import("./index.ts")
     const game = new Game({ width: 32, height: 24, fps: 60 })
     const deltas: number[] = []
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
             game.close()
             reject(new Error("game loop did not run"))

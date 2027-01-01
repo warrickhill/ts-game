@@ -15,13 +15,14 @@
         "dist/index.d.ts"
     ],
     "scripts": {
-        "build": "tsc -p tsconfig.json",
+        "build": "tsc -p tsconfig.build.json",
         "demo:chess": "bun demo/chess",
         "demo:fps": "bun demo/fps",
         "demo:pong": "bun demo/pong",
         "format": "prettier --write . --list-different",
         "format:check": "prettier --check .",
-        "prepack": "bun run build"
+        "prepack": "bun run build",
+        "typecheck": "tsc -p tsconfig.json"
     },
     "dependencies": {
         "@kmamal/sdl": "1.0.0-15",

@@ -23,7 +23,13 @@ Build the package:
 bun run build
 ```
 
-Run the test suite:
+Type-check the library, demos, and tests:
+
+```sh
+bun run typecheck
+```
+
+Run the test suite (GitHub Actions also runs it on pull requests and merge queue entries):
 
 ```sh
 bun test

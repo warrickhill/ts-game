@@ -1,4 +1,4 @@
-import { Game } from "../../src"
+import { Game } from "../../src/index.js"
 import {
     BALL_SIZE,
     HEIGHT,

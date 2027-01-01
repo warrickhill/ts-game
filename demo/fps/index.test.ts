@@ -3,7 +3,7 @@ import { expect, test } from "bun:test"
 process.env.SDL_VIDEODRIVER = "dummy"
 
 test("the shooter aims with relative mouse motion, renders, and exits on Escape", async () => {
-    const { Game } = await import("../../dist/index.js")
+    const { Game } = await import("../../src/index.ts")
     const { default: sdl } = await import("@kmamal/sdl")
     const { BalloonMaze } = await import("./fps.js")
     const originalRun = Game.prototype.run
@@ -32,7 +32,7 @@ test("the shooter aims with relative mouse motion, renders, and exits on Escape"
                 if (pixels[offset] > pixels[offset + 1] && pixels[offset + 1] > pixels[offset + 2])
                     wallPixels++
             }
-            const window = sdl.video.windows.at(-1)
+            const window = sdl.video.windows.at(-1)!
             expect(window.relativeMouseMode).toBe(true)
             window.emit("mouseMove", {
                 type: "mouseMove",
