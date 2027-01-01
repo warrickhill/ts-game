@@ -16,6 +16,7 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
     let shot: { angle: number; pitch: number } | undefined
     const text: string[] = []
     let wallPixels = 0
+    const centerWallColors = new Set<string>()
     BalloonMaze.prototype.shoot = function () {
         shot = { angle: this.angle, pitch: this.pitch }
         originalShoot.call(this)
@@ -35,6 +36,14 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
                 const offset = x * 4
                 if (pixels[offset] > pixels[offset + 1] && pixels[offset + 1] > pixels[offset + 2])
                     wallPixels++
+            }
+            const center = this.context.getImageData(this.width / 2, 0, 1, this.height).data
+            for (let y = 0; y < this.height; y++) {
+                const offset = y * 4
+                if (center[offset] > center[offset + 1] && center[offset + 1] > center[offset + 2])
+                    centerWallColors.add(
+                        `${center[offset]},${center[offset + 1]},${center[offset + 2]}`,
+                    )
             }
             const window = sdl.video.windows.at(-1)!
             expect(window.relativeMouseMode).toBe(true)
@@ -122,6 +131,7 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
     try {
         await import("./index.ts")
         expect(wallPixels).toBeGreaterThan(100)
+        expect(centerWallColors.size).toBeGreaterThan(1)
         expect(text.some((value) => value.includes("0 / 12"))).toBe(true)
         expect(shot?.angle).toBeGreaterThan(0)
         expect(shot?.pitch).toBeGreaterThan(0)

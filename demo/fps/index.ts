@@ -1,10 +1,22 @@
 import { Game } from "../../src/index.js"
+import { Surface } from "../../src/surface.js"
 import { BALLOON_RADIUS_X, BALLOON_RADIUS_Y, BalloonMaze } from "./fps.js"
 
 const WIDTH = 1280
 const HEIGHT = 720
 const COLUMN = 4
 const PLANE = Math.tan(Math.PI / 6)
+const WALL_TEXTURE_SIZE = 64
+const wallTexture = new Surface(WALL_TEXTURE_SIZE, WALL_TEXTURE_SIZE)
+wallTexture.context.fillStyle = "#694c3b"
+wallTexture.context.fillRect(0, 0, WALL_TEXTURE_SIZE, WALL_TEXTURE_SIZE)
+for (let row = 0; row < 4; row++) {
+    const offset = row % 2 ? -16 : 0
+    for (let column = -1; column < 3; column++) {
+        wallTexture.context.fillStyle = "#b7835f"
+        wallTexture.context.fillRect(column * 32 + offset + 1, row * 16 + 1, 30, 14)
+    }
+}
 const game = new Game({
     width: WIDTH,
     height: HEIGHT,
@@ -90,11 +102,31 @@ game.run((dt) => {
     const depths: number[] = []
     for (let x = 0; x < width; x += COLUMN) {
         const offset = Math.atan((x + COLUMN / 2 - width / 2) / projection)
-        const depth = maze.castRay(maze.angle + offset) * Math.cos(offset)
+        const rayAngle = maze.angle + offset
+        const distance = maze.castRay(rayAngle)
+        const depth = distance * Math.cos(offset)
         depths.push(depth)
         const height = projection / Math.max(depth, 0.01)
         const shade = Math.max(35, Math.floor(190 / (1 + depth * 0.18)))
-        ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.9)}, ${Math.floor(shade * 0.76)})`
+        const hitX = maze.x + Math.cos(rayAngle) * distance
+        const hitY = maze.y + Math.sin(rayAngle) * distance
+        const wallCoordinate =
+            Math.abs(hitX - Math.round(hitX)) < Math.abs(hitY - Math.round(hitY)) ? hitY : hitX
+        const textureX = Math.floor(
+            (wallCoordinate - Math.floor(wallCoordinate)) * WALL_TEXTURE_SIZE,
+        )
+        ctx.drawImage(
+            wallTexture.canvas,
+            textureX,
+            0,
+            1,
+            WALL_TEXTURE_SIZE,
+            x,
+            horizon - height / 2,
+            COLUMN,
+            height,
+        )
+        ctx.fillStyle = `rgba(0, 0, 0, ${1 - shade / 190})`
         ctx.fillRect(x, horizon - height / 2, COLUMN, height)
     }
 
