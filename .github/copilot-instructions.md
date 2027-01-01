@@ -1,5 +1,10 @@
 # Copilot Instructions
 
+## Test-Driven Development
+
+- Use test-driven development (TDD) for code changes: write a failing test before the implementation, confirm it fails for the missing behavior, add the minimal implementation, and run the relevant and full test suites.
+- Keep test files adjacent to the file being tested. For example, place `foo.test.ts` beside `foo.ts`.
+
 ## Markdown
 
 - In Markdown files, keep each sentence on one line; do not hard-wrap a sentence across multiple lines.
