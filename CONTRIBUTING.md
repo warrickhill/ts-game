@@ -76,4 +76,6 @@ Run the **Release** workflow from the Actions tab on `main`. [semantic-release](
 
 It updates the version in `package.json`, creates the tag and GitHub release with notes, then starts the **Publish to npm** workflow. If publishing fails, run **Publish to npm** manually on the release tag.
 
+Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no npm token is needed. The package settings on npmjs.com must list GitHub Actions with user `warrickhill`, repository `ts-game` and workflow `publish-to-npm.yml`.
+
 By contributing, you agree that your contributions will be licensed under the repository's GNU General Public License v3.0.
