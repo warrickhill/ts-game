@@ -24,7 +24,13 @@ const PIECES: Record<PieceColor, Record<PieceType, string>> = {
     },
 }
 
-const game = new Game({ width: WIDTH, height: HEIGHT, title: "Chess", fps: 60 })
+const game = new Game({
+    width: WIDTH,
+    height: HEIGHT,
+    title: "Chess",
+    fps: 60,
+    resizable: true,
+})
 const chess = new ChessGame()
 let wasMouseDown = false
 
@@ -36,15 +42,15 @@ game.run(() => {
 
     const mouseDown = game.isMouseButtonDown(1)
     if (mouseDown && !wasMouseDown) {
-        const column = Math.floor(game.mouse.x / CELL_SIZE)
-        const row = Math.floor((game.mouse.y - BOARD_TOP) / CELL_SIZE)
-        chess.clickSquare(column, row)
+        const { x, y } = game.toScene(game.mouse, WIDTH, HEIGHT)
+        chess.clickSquare(Math.floor(x / CELL_SIZE), Math.floor((y - BOARD_TOP) / CELL_SIZE))
     }
     wasMouseDown = mouseDown
 
-    const ctx = game.context
-    ctx.fillStyle = "#172033"
-    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    game.drawScene(WIDTH, HEIGHT, drawBoard, "#172033")
+})
+
+function drawBoard(ctx: Game["context"]): void {
     const status = chess.status
     ctx.fillStyle = "#f4f0e8"
     ctx.font = "20px sans-serif"
@@ -102,4 +108,4 @@ game.run(() => {
         }
     }
     ctx.textBaseline = "alphabetic"
-})
+}
