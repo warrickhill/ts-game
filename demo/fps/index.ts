@@ -36,6 +36,9 @@ game.run((dt) => {
 
     const mouseDown = game.isMouseButtonDown(1)
     if (paused) {
+        const { width, height } = game.windowSize
+        const mouseX = (game.mouse.x * WIDTH) / width
+        const mouseY = (game.mouse.y * HEIGHT) / height
         const left = WIDTH / 2 - 90
         const right = WIDTH / 2 + 90
         const top = HEIGHT / 2 + 28
@@ -43,10 +46,10 @@ game.run((dt) => {
         if (
             mouseDown &&
             !wasMouseDown &&
-            game.mouse.x >= left &&
-            game.mouse.x <= right &&
-            game.mouse.y >= top &&
-            game.mouse.y <= bottom
+            mouseX >= left &&
+            mouseX <= right &&
+            mouseY >= top &&
+            mouseY <= bottom
         ) {
             paused = false
             game.setRelativeMouseMode(true)

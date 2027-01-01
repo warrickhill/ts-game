@@ -53,9 +53,7 @@ game.run(() => {
     const mouseDown = game.isMouseButtonDown(1)
     if (mouseDown && !wasMouseDown) {
         const column = Math.floor((game.mouse.x - offsetX) / (CELL_SIZE * scale))
-        const row = Math.floor(
-            ((game.mouse.y - offsetY) / scale - BOARD_TOP) / CELL_SIZE,
-        )
+        const row = Math.floor(((game.mouse.y - offsetY) / scale - BOARD_TOP) / CELL_SIZE)
         chess.clickSquare(column, row)
     }
     wasMouseDown = mouseDown

@@ -75,6 +75,39 @@ test("the shooter pauses, releases the mouse, resumes, and exits on Escape", asy
             pausing = false
             frame(0.016)
             expect(window.relativeMouseMode).toBe(true)
+
+            clicking = false
+            pausing = true
+            frame(0.016)
+            expect(window.relativeMouseMode).toBe(false)
+            this.setWindowSize(800, 540)
+            pausing = false
+            window.emit("mouseMove", {
+                type: "mouseMove",
+                x: 340,
+                y: 320,
+                dx: 0,
+                dy: 0,
+                touch: false,
+                pen: false,
+            })
+            clicking = true
+            frame(0.016)
+            expect(window.relativeMouseMode).toBe(false)
+            clicking = false
+            frame(0.016)
+            window.emit("mouseMove", {
+                type: "mouseMove",
+                x: 400,
+                y: 320,
+                dx: 0,
+                dy: 0,
+                touch: false,
+                pen: false,
+            })
+            clicking = true
+            frame(0.016)
+            expect(window.relativeMouseMode).toBe(true)
             escaped = true
             frame(0.016)
             expect(() => originalRun.call(this, () => {})).toThrow("Game is closed")
