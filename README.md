@@ -111,6 +111,8 @@ the canvas is scaled to fill the window.
   size and desktop position in display points. `windowSize` and `windowPosition`
   report the actual window geometry. `setResizable(boolean)` controls interactive
   resizing.
+- `setRelativeMouseMode(relative)` enables or disables captured relative mouse
+  movement for games that switch between looking and UI interaction.
 - `tileWindow(column, row, columns, rows, displayId?)` places a decorated
   window in a zero-based grid over the display's usable area. The current display
   is used when `displayId` is omitted.

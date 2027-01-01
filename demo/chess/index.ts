@@ -24,7 +24,13 @@ const PIECES: Record<PieceColor, Record<PieceType, string>> = {
     },
 }
 
-const game = new Game({ width: WIDTH, height: HEIGHT, title: "Chess", fps: 60 })
+const game = new Game({
+    width: WIDTH,
+    height: HEIGHT,
+    title: "Chess",
+    fps: 60,
+    resizable: true,
+})
 const chess = new ChessGame()
 let wasMouseDown = false
 
@@ -34,17 +40,30 @@ game.run(() => {
         return
     }
 
+    const { width: windowWidth, height: windowHeight } = game.windowSize
+    const ctx = game.context
+    if (ctx.canvas.width !== windowWidth || ctx.canvas.height !== windowHeight) {
+        ctx.canvas.width = windowWidth
+        ctx.canvas.height = windowHeight
+    }
+    const scale = Math.min(windowWidth / WIDTH, windowHeight / HEIGHT)
+    const offsetX = (windowWidth - WIDTH * scale) / 2
+    const offsetY = (windowHeight - HEIGHT * scale) / 2
+
     const mouseDown = game.isMouseButtonDown(1)
     if (mouseDown && !wasMouseDown) {
-        const column = Math.floor(game.mouse.x / CELL_SIZE)
-        const row = Math.floor((game.mouse.y - BOARD_TOP) / CELL_SIZE)
+        const column = Math.floor((game.mouse.x - offsetX) / (CELL_SIZE * scale))
+        const row = Math.floor(
+            ((game.mouse.y - offsetY) / scale - BOARD_TOP) / CELL_SIZE,
+        )
         chess.clickSquare(column, row)
     }
     wasMouseDown = mouseDown
 
-    const ctx = game.context
+    ctx.resetTransform()
     ctx.fillStyle = "#172033"
-    ctx.fillRect(0, 0, WIDTH, HEIGHT)
+    ctx.fillRect(0, 0, windowWidth, windowHeight)
+    ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY)
     const status = chess.status
     ctx.fillStyle = "#f4f0e8"
     ctx.font = "20px sans-serif"

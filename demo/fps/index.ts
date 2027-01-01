@@ -12,10 +12,14 @@ const game = new Game({
     title: "Balloon Maze",
     fps: 60,
     relativeMouse: true,
+    resizable: true,
 })
 let maze = new BalloonMaze()
 let wasShooting = false
 let wasRestarting = false
+let paused = false
+let wasPausePressed = false
+let wasMouseDown = false
 
 game.run((dt) => {
     if (game.isKeyDown("escape")) {
@@ -23,21 +27,55 @@ game.run((dt) => {
         return
     }
 
-    const restarting = game.isKeyDown("r")
-    if (restarting && !wasRestarting) maze = new BalloonMaze()
-    wasRestarting = restarting
+    const pausePressed = game.isKeyDown("p")
+    if (pausePressed && !wasPausePressed) {
+        paused = !paused
+        game.setRelativeMouseMode(!paused)
+    }
+    wasPausePressed = pausePressed
 
-    const motion = game.consumeMouseMotion()
-    maze.look(motion.x, motion.y)
-    maze.move(
-        dt,
-        Number(game.isKeyDown("w") || game.isKeyDown("up")) -
-            Number(game.isKeyDown("s") || game.isKeyDown("down")),
-        Number(game.isKeyDown("d")) - Number(game.isKeyDown("a")),
-    )
-    const shooting = game.isKeyDown(" ") || game.isMouseButtonDown(1)
-    if (shooting && !wasShooting) maze.shoot()
-    wasShooting = shooting
+    const mouseDown = game.isMouseButtonDown(1)
+    if (paused) {
+        const left = WIDTH / 2 - 90
+        const right = WIDTH / 2 + 90
+        const top = HEIGHT / 2 + 28
+        const bottom = top + 52
+        if (
+            mouseDown &&
+            !wasMouseDown &&
+            game.mouse.x >= left &&
+            game.mouse.x <= right &&
+            game.mouse.y >= top &&
+            game.mouse.y <= bottom
+        ) {
+            paused = false
+            game.setRelativeMouseMode(true)
+            wasShooting = true
+        }
+        wasMouseDown = mouseDown
+    } else {
+        wasMouseDown = false
+    }
+
+    if (paused) {
+        game.consumeMouseMotion()
+    } else {
+        const restarting = game.isKeyDown("r")
+        if (restarting && !wasRestarting) maze = new BalloonMaze()
+        wasRestarting = restarting
+
+        const motion = game.consumeMouseMotion()
+        maze.look(motion.x, motion.y)
+        maze.move(
+            dt,
+            Number(game.isKeyDown("w") || game.isKeyDown("up")) -
+                Number(game.isKeyDown("s") || game.isKeyDown("down")),
+            Number(game.isKeyDown("d")) - Number(game.isKeyDown("a")),
+        )
+        const shooting = game.isKeyDown(" ") || game.isMouseButtonDown(1)
+        if (shooting && !wasShooting) maze.shoot()
+        wasShooting = shooting
+    }
 
     const ctx = game.context
     const horizon = HEIGHT / 2 + maze.pitch * PROJECTION
@@ -109,5 +147,24 @@ game.run((dt) => {
         ctx.textAlign = "center"
         ctx.font = "32px sans-serif"
         ctx.fillText("All balloons popped! Press R for a new maze", WIDTH / 2, 75)
+    }
+
+    if (paused) {
+        ctx.fillStyle = "rgba(23, 32, 51, 0.82)"
+        ctx.fillRect(0, 0, WIDTH, HEIGHT)
+        ctx.fillStyle = "#ffffff"
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.font = "48px sans-serif"
+        ctx.fillText("Paused", WIDTH / 2, HEIGHT / 2 - 38)
+
+        const left = WIDTH / 2 - 90
+        const top = HEIGHT / 2 + 28
+        ctx.fillStyle = "#65d4b0"
+        ctx.fillRect(left, top, 180, 52)
+        ctx.fillStyle = "#172033"
+        ctx.font = "24px sans-serif"
+        ctx.fillText("Resume", WIDTH / 2, top + 26)
+        ctx.textBaseline = "alphabetic"
     }
 })

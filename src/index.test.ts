@@ -15,6 +15,25 @@ test("draws to a canvas and presents it to the window", async () => {
     }
 })
 
+test("presents a resized canvas at its current resolution", async () => {
+    const { default: sdl } = await import("@kmamal/sdl")
+    const { Game } = await import("./index.ts")
+    const game = new Game({ width: 32, height: 24 })
+    const window = sdl.video.windows.at(-1)!
+    try {
+        game.context.canvas.width = 64
+        game.context.canvas.height = 48
+        const render = spyOn(window, "render").mockImplementation(() => {})
+
+        game.present()
+
+        expect(render).toHaveBeenCalledWith(64, 48, 64 * 4, "rgba32", expect.any(Buffer))
+        render.mockRestore()
+    } finally {
+        game.close()
+    }
+})
+
 test("tracks keyboard and mouse state and clears held input on blur", async () => {
     const { default: sdl } = await import("@kmamal/sdl")
     const { Game } = await import("./index.ts")
@@ -59,6 +78,10 @@ test("relative mouse movement accumulates until read and is cleared on blur", as
     const game = new Game({ width: 32, height: 24, relativeMouse: true })
     const window = sdl.video.windows.at(-1)!
     try {
+        expect(window.relativeMouseMode).toBe(true)
+        game.setRelativeMouseMode(false)
+        expect(window.relativeMouseMode).toBe(false)
+        game.setRelativeMouseMode(true)
         expect(window.relativeMouseMode).toBe(true)
         window.emit("mouseMove", {
             type: "mouseMove",

@@ -152,6 +152,10 @@ export class Game {
         this.window.setResizable(resizable)
     }
 
+    setRelativeMouseMode(relative: boolean): void {
+        this.window.setRelativeMouseMode(relative)
+    }
+
     setTitle(title: string): void {
         this.window.setTitle(title)
     }
@@ -209,8 +213,9 @@ export class Game {
     }
 
     present(): void {
-        const pixels = this.context.getImageData(0, 0, this.width, this.height).data
-        this.window.render(this.width, this.height, this.width * 4, "rgba32", Buffer.from(pixels))
+        const { width, height } = this.context.canvas
+        const pixels = this.context.getImageData(0, 0, width, height).data
+        this.window.render(width, height, width * 4, "rgba32", Buffer.from(pixels))
     }
 
     run(frame: (dt: number) => void): void {

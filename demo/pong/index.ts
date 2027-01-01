@@ -10,7 +10,7 @@ import {
     WIDTH,
 } from "./pong.js"
 
-const game = new Game({ width: WIDTH, height: HEIGHT, title: "Pong" })
+const game = new Game({ width: WIDTH, height: HEIGHT, title: "Pong", resizable: true })
 const pong = new Pong()
 
 game.run((dt) => {
