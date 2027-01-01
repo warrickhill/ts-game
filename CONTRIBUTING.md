@@ -70,4 +70,10 @@ bun run demo:chess
 3. Confirm `bun test`, `bun run build`, and `bun run format:check` pass.
 4. Open a pull request with a concise description of the problem and solution.
 
+## Releasing
+
+Run the **Release** workflow from the Actions tab on `main`. [semantic-release](https://semantic-release.gitbook.io/) picks the version from [Conventional Commits](https://www.conventionalcommits.org/) since the last release: `fix:` is a patch, `feat:` is a minor, and a `BREAKING CHANGE:` footer is a major. The first release is `1.0.0`, and nothing is released without a qualifying commit.
+
+It updates the version in `package.json`, creates the tag and GitHub release with notes, then starts the **Publish to npm** workflow. If publishing fails, run **Publish to npm** manually on the release tag.
+
 By contributing, you agree that your contributions will be licensed under the repository's GNU General Public License v3.0.

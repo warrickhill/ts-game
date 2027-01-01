@@ -1,0 +1,37 @@
+name: Release
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    issues: write
+    pull-requests: write
+    actions: write
+
+concurrency: release
+
+jobs:
+    release:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        env:
+            GITHUB_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "26"
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version: "1.5.0"
+            - run: bun install --frozen-lockfile
+            - run: bun test package.test.ts src/index.test.ts
+            - run: bun run semantic-release
+            # Releases made with GITHUB_TOKEN don't fire `release` events, so start publishing here.
+            - name: Publish to npm
+              run: |
+                  tag=$(git tag --points-at HEAD --list 'v*')
+                  if [ -n "$tag" ]; then gh workflow run publish-to-npm.yml --ref "$tag"; fi
