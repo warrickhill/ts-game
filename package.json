@@ -11,8 +11,12 @@
     "exports": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "files": [
+        "dist/game.js",
+        "dist/game.d.ts",
         "dist/index.js",
-        "dist/index.d.ts"
+        "dist/index.d.ts",
+        "dist/surface.js",
+        "dist/surface.d.ts"
     ],
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
