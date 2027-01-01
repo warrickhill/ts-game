@@ -21,6 +21,8 @@ jobs:
             - uses: actions/checkout@v4
               with:
                   fetch-depth: 0
+                  # main is protected; this deploy key may push the release commit and tag.
+                  ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
             - uses: actions/setup-node@v4
               with:
                   node-version: "26"
@@ -29,6 +31,8 @@ jobs:
                   bun-version: "1.5.0"
             - run: bun install --frozen-lockfile
             - run: bun test package.test.ts src/index.test.ts
+              env:
+                  SDL_VIDEODRIVER: dummy
             - run: bun run semantic-release
             # Releases made with GITHUB_TOKEN don't fire `release` events, so start publishing here.
             - name: Publish to npm

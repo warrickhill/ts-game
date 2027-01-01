@@ -71,6 +71,8 @@ bun run demo:chess
 
 ## Pull requests
 
+Changes reach `main` only through a pull request. It needs code owner approval, a passing `test` check and a branch that is up to date with `main`. Admins can merge without approval, but not without passing tests. The Release workflow pushes its version commit using the `RELEASE_DEPLOY_KEY` secret.
+
 1. Create a branch from `main`.
 2. Make and test your changes.
 3. Confirm `bun test`, `bun run build`, and `bun run format:check` pass.

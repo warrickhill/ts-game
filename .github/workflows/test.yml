@@ -10,6 +10,9 @@ permissions:
 jobs:
     test:
         runs-on: ubuntu-latest
+        env:
+            # Runners have no display; SDL needs this set before the process starts.
+            SDL_VIDEODRIVER: dummy
         steps:
             - uses: actions/checkout@v4
             - uses: actions/setup-node@v4
