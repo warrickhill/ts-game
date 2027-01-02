@@ -117,7 +117,7 @@ game.run(() => {
 `Surface` provides reusable off-screen image surfaces:
 
 ```ts
-import { Surface, loadSurface, saveSurface } from "@warrickhill/ts-game"
+import { loadSurface, saveSurface, Surface } from "@warrickhill/ts-game"
 
 const sprite = await loadSurface("sprite.png")
 const scaled = sprite.scale(64, 64)
@@ -135,6 +135,12 @@ await saveSurface(scaled, "scaled.jpg")
 `saveSurface(surface, path, format?)` saves PNG or JPEG by extension, or to an explicit `"png"`, `"jpeg"`, `"jpg"`, `"webp"`, `"avif"`, or `"gif"` format.
 `Surface.load`, `surface.save`, `surface.copy`, `surface.scale`, `surface.blit`, `surface.draw`, `surface.setAlpha`, and `surface.setColorKey` provide reusable surface operations.
 Surface alpha is applied by `blit` and `draw`; when drawing its canvas directly, set the context's `globalAlpha` as shown above.
+
+`Mask.fromSurface(surface, threshold?)` creates a binary mask from effective pixel alpha; pixels whose alpha is greater than the threshold are set.
+The default threshold is `0`, so any visible pixel is included.
+`mask.getAt(x, y)` reads a mask pixel.
+`mask.overlaps(other, x?, y?)` checks for a pixel collision, `mask.overlap(other, x?, y?)` returns the first overlapping position in this mask or `null`, and `mask.overlapArea(other, x?, y?)` counts overlapping pixels.
+`mask.intersection(other, x?, y?)` returns a mask of the intersection in this mask's coordinates; offsets position `other` relative to this mask.
 
 ### Window and displays
 
@@ -189,7 +195,7 @@ bun run demo:arena
 - **FPS**: WASD moves, the mouse looks and aims, Space or left click shoots, and R creates a new maze. The view fills the window, showing more to the sides as it gets wider.
 - **Pong**: play against the computer.
 - **Chess**: two-player chess. Click a piece, then its destination square.
-- **Arena**: survive waves of enemies with WASD or arrows, mouse aiming, and click or Space to fire. Use P to pause, F for fullscreen, B for borderless, V for vsync, and R to restart.
+- **Arena**: survive waves of enemies with WASD or arrows, mouse aiming, and click or Space to fire; shots collide with the visible enemy sprites. Use P to pause, F for fullscreen, B for borderless, V for vsync, and R to restart.
 
 Press Escape to quit a demo.
 

@@ -1,3 +1,6 @@
+import { bulletMask, createEnemySprite } from "./sprites.js"
+import type { EnemySprite } from "./sprites.js"
+
 export const ARENA_WIDTH = 960
 export const ARENA_HEIGHT = 540
 
@@ -15,6 +18,7 @@ export type Enemy = {
     radius: number
     speed: number
     phase: number
+    sprite: EnemySprite
 }
 
 export type Bullet = {
@@ -111,7 +115,12 @@ export class Arena {
             const bullet = this.bullets[bulletIndex]
             for (let enemyIndex = this.enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
                 const enemy = this.enemies[enemyIndex]
-                if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) < enemy.radius + 5) {
+                const enemyMask = enemy.sprite.maskForPhase(enemy.phase)
+                const enemyX = Math.floor(enemy.x - enemyMask.width / 2)
+                const enemyY = Math.floor(enemy.y - enemyMask.height / 2)
+                const bulletX = Math.floor(bullet.x - bulletMask.width / 2)
+                const bulletY = Math.floor(bullet.y - bulletMask.height / 2)
+                if (enemyMask.overlaps(bulletMask, bulletX - enemyX, bulletY - enemyY)) {
                     this.bullets.splice(bulletIndex, 1)
                     this.enemies.splice(enemyIndex, 1)
                     this.score += 100
@@ -163,6 +172,7 @@ export class Arena {
         const padding = 24
         const width = ARENA_WIDTH - 2 * padding
         const height = ARENA_HEIGHT - 2 * padding
+        const spawned: Omit<Enemy, "sprite">[] = []
         for (let i = 0; i < 5 + this.wave * 2; i++) {
             const position = Math.random() * 2 * (width + height)
             let x: number
@@ -185,7 +195,7 @@ export class Arena {
                 x = ARENA_WIDTH - x
                 y = ARENA_HEIGHT - y
             }
-            this.enemies.push({
+            spawned.push({
                 x,
                 y,
                 radius: 16,
@@ -193,5 +203,6 @@ export class Arena {
                 phase: i * 0.3,
             })
         }
+        this.enemies.push(...spawned.map((enemy) => ({ ...enemy, sprite: createEnemySprite() })))
     }
 }
