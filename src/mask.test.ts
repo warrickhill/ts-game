@@ -37,3 +37,37 @@ test("reports pixel overlap and returns the intersection mask", () => {
     expect(intersection.getAt(0, 0)).toBe(false)
     expect(first.overlaps(second, -2, 0)).toBe(false)
 })
+
+test("rejects invalid alpha thresholds", () => {
+    const surface = new Surface(1, 1)
+
+    expect(() => Mask.fromSurface(surface, -1)).toThrow(/threshold/i)
+    expect(() => Mask.fromSurface(surface, 256)).toThrow(/threshold/i)
+    expect(() => Mask.fromSurface(surface, 1.5)).toThrow(/threshold/i)
+})
+
+test("rejects pixels outside the mask or with fractional coordinates", () => {
+    const surface = new Surface(2, 2)
+    const mask = Mask.fromSurface(surface)
+
+    expect(() => mask.getAt(-1, 0)).toThrow(/x/i)
+    expect(() => mask.getAt(2, 0)).toThrow(/x/i)
+    expect(() => mask.getAt(0, -1)).toThrow(/y/i)
+    expect(() => mask.getAt(0, 2)).toThrow(/y/i)
+    expect(() => mask.getAt(0.5, 0)).toThrow(/x/i)
+    expect(() => mask.getAt(0, 0.5)).toThrow(/y/i)
+})
+
+test("rejects invalid masks and fractional overlap offsets", () => {
+    const surface = new Surface(1, 1)
+    const mask = Mask.fromSurface(surface)
+
+    expect(() => mask.overlaps({} as Mask)).toThrow(/other/i)
+    expect(() => mask.overlap({} as Mask)).toThrow(/other/i)
+    expect(() => mask.overlapArea({} as Mask)).toThrow(/other/i)
+    expect(() => mask.intersection({} as Mask)).toThrow(/other/i)
+    expect(() => mask.overlaps(mask, 0.5, 0)).toThrow(/offset/i)
+    expect(() => mask.overlap(mask, 0, 0.5)).toThrow(/offset/i)
+    expect(() => mask.overlapArea(mask, 0.5, 0)).toThrow(/offset/i)
+    expect(() => mask.intersection(mask, 0, 0.5)).toThrow(/offset/i)
+})
