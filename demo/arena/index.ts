@@ -1,6 +1,6 @@
 import { Game, createSurface } from "../../src/index.js"
 import { ARENA_HEIGHT, ARENA_WIDTH, Arena } from "./arena.js"
-import { bulletSurface, enemySurface } from "./sprites.js"
+import { bulletSurface } from "./sprites.js"
 
 const game = new Game({
     width: 1280,
@@ -123,7 +123,7 @@ game.run((dt) => {
             ctx.save()
             ctx.translate(enemy.x, enemy.y)
             ctx.rotate(enemy.phase)
-            ctx.drawImage(enemySurface.canvas, -16, -16)
+            ctx.drawImage(enemy.sprite.surface.canvas, -16, -16)
             ctx.restore()
         }
 

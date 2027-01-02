@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test"
+import { createEnemySprite } from "./sprites.ts"
 import { ARENA_HEIGHT, ARENA_WIDTH, Arena } from "./arena.ts"
+
+const createTestEnemySprite = () => createEnemySprite(() => 0.999)
 
 test("movement is normalized and stays inside the arena", () => {
     const arena = new Arena()
@@ -13,6 +16,14 @@ test("movement is normalized and stays inside the arena", () => {
     arena.player.x = ARENA_WIDTH - 1
     arena.update(0.1, 0, 1, ARENA_WIDTH, ARENA_HEIGHT / 2, false)
     expect(arena.player.x).toBe(ARENA_WIDTH - arena.player.radius)
+})
+
+test("each enemy receives its own sprite", () => {
+    const arena = new Arena()
+    const sprites = arena.enemies.map((enemy) => enemy.sprite)
+
+    expect(sprites.every((sprite) => sprite !== undefined)).toBe(true)
+    expect(new Set(sprites).size).toBe(arena.enemies.length)
 })
 
 test("new waves spawn away from the player, even near an arena edge", () => {
@@ -81,14 +92,15 @@ test("wave enemies occupy varied random positions on arena edges", () => {
 
 test("shooting creates a bullet and hitting an enemy scores", () => {
     const arena = new Arena()
-    arena.enemies = [{ x: 500, y: 270, radius: 16, speed: 0, phase: 0 }]
+    arena.enemies = [
+        { x: 500, y: 270, radius: 16, speed: 0, phase: 0, sprite: createTestEnemySprite() },
+    ]
     arena.player.x = 300
     arena.player.y = 270
     arena.update(0.01, 0, 0, 500, 270, true)
     expect(arena.bullets).toHaveLength(1)
 
-    arena.bullets[0].x = 510
-    arena.bullets[0].y = 270
+    arena.bullets[0] = { x: 516, y: 270, dx: 0, dy: 0 }
     arena.update(0.01, 0, 0, 500, 270, false)
     expect(arena.enemies.some((enemy) => enemy.x === 500 && enemy.y === 270)).toBe(false)
     expect(arena.score).toBe(100)
@@ -96,7 +108,9 @@ test("shooting creates a bullet and hitting an enemy scores", () => {
 
 test("shots outside the visible enemy sprite do not count as hits", () => {
     const arena = new Arena()
-    arena.enemies = [{ x: 500, y: 270, radius: 16, speed: 0, phase: 0 }]
+    arena.enemies = [
+        { x: 500, y: 270, radius: 16, speed: 0, phase: 0, sprite: createTestEnemySprite() },
+    ]
     arena.bullets = [{ x: 500, y: 290, dx: 0, dy: 0 }]
 
     arena.update(0, 0, 0, 0, 0, false)
@@ -108,8 +122,17 @@ test("shots outside the visible enemy sprite do not count as hits", () => {
 
 test("rotated enemies use matching pixel collision masks", () => {
     const arena = new Arena()
-    arena.enemies = [{ x: 500, y: 270, radius: 16, speed: 0, phase: Math.PI / 4 }]
-    arena.bullets = [{ x: 513, y: 283, dx: 0, dy: 0 }]
+    arena.enemies = [
+        {
+            x: 500,
+            y: 270,
+            radius: 16,
+            speed: 0,
+            phase: Math.PI / 4,
+            sprite: createTestEnemySprite(),
+        },
+    ]
+    arena.bullets = [{ x: 511, y: 281, dx: 0, dy: 0 }]
 
     arena.update(0, 0, 0, 0, 0, false)
 
