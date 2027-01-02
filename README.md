@@ -136,6 +136,12 @@ await saveSurface(scaled, "scaled.jpg")
 `Surface.load`, `surface.save`, `surface.copy`, `surface.scale`, `surface.blit`, `surface.draw`, `surface.setAlpha`, and `surface.setColorKey` provide reusable surface operations.
 Surface alpha is applied by `blit` and `draw`; when drawing its canvas directly, set the context's `globalAlpha` as shown above.
 
+`Mask.fromSurface(surface, threshold?)` creates a binary mask from effective pixel alpha; pixels whose alpha is greater than the threshold are set.
+The default threshold is `0`, so any visible pixel is included.
+`mask.getAt(x, y)` reads a mask pixel.
+`mask.overlaps(other, x?, y?)` checks for a pixel collision, `mask.overlap(other, x?, y?)` returns the first overlapping position in this mask or `null`, and `mask.overlapArea(other, x?, y?)` counts overlapping pixels.
+`mask.intersection(other, x?, y?)` returns a mask of the intersection in this mask's coordinates; offsets position `other` relative to this mask.
+
 ### Window and displays
 
 - `getDisplays()` returns the available SDL displays, including their IDs, names, geometry, usable bounds, scale, orientation, current mode, and supported modes.

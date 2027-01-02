@@ -23,7 +23,7 @@ Existing basic windowing, keyboard/mouse state, frame timing, relative mouse mot
 - [ ] **Collision geometry and vectors** - Add Rect/Vector types with overlap, containment, intersection, movement, normalization, dot/cross products, and point/shape helpers.
       They are needed for movement, physics, camera logic, and collision detection.
       Pygame provides `pygame.Rect`, `pygame.math`, and `pygame.Geometry`.
-- [ ] **Masks and pixel-level collisions** - Add binary masks for surfaces and pixel-accurate collision tests plus overlap and intersection helpers.
+- [x] **Masks and pixel-level collisions** - Add binary masks for surfaces and pixel-accurate collision tests plus overlap and intersection helpers.
       This is useful for non-rectangular sprites and is much more accurate than bounding-box collision alone.
       Pygame provides `pygame.mask`.
 
