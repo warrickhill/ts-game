@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
-import { Surface } from "./surface.ts"
 import * as api from "./index.ts"
+import { Surface } from "./surface.ts"
 
 const { Mask } = api
 

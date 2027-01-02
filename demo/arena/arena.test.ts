@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
+import { Arena, ARENA_HEIGHT, ARENA_WIDTH } from "./arena.ts"
 import { createEnemySprite } from "./sprites.ts"
-import { ARENA_HEIGHT, ARENA_WIDTH, Arena } from "./arena.ts"
 
 const createTestEnemySprite = () => createEnemySprite(() => 0.999)
 

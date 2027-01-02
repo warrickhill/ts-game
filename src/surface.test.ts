@@ -1,7 +1,7 @@
-import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { expect, test } from "bun:test"
 
 test("loads, saves, copies, scales, and blits reusable surfaces", async () => {
     const { Surface, loadSurface, saveSurface } = await import("./surface.ts")

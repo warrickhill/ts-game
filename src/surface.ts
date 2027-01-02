@@ -1,6 +1,6 @@
+import { writeFile } from "node:fs/promises"
 import { createCanvas, loadImage } from "@napi-rs/canvas"
 import type { Canvas, SKRSContext2D } from "@napi-rs/canvas"
-import { writeFile } from "node:fs/promises"
 
 export type SurfaceSource =
     string | URL | Buffer | ArrayBufferLike | Uint8Array | Parameters<typeof loadImage>[0]

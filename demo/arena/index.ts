@@ -1,5 +1,5 @@
-import { Game, createSurface } from "../../src/index.js"
-import { ARENA_HEIGHT, ARENA_WIDTH, Arena } from "./arena.js"
+import { createSurface, Game } from "../../src/index.js"
+import { Arena, ARENA_HEIGHT, ARENA_WIDTH } from "./arena.js"
 import { bulletSurface } from "./sprites.js"
 
 const game = new Game({

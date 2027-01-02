@@ -117,7 +117,7 @@ game.run(() => {
 `Surface` provides reusable off-screen image surfaces:
 
 ```ts
-import { Surface, loadSurface, saveSurface } from "@warrickhill/ts-game"
+import { loadSurface, saveSurface, Surface } from "@warrickhill/ts-game"
 
 const sprite = await loadSurface("sprite.png")
 const scaled = sprite.scale(64, 64)
