@@ -61,11 +61,12 @@ test("rejects pixels outside the mask or with fractional coordinates", () => {
 test("rejects invalid masks and fractional overlap offsets", () => {
     const surface = new Surface(1, 1)
     const mask = Mask.fromSurface(surface)
+    const invalidMask = {} as typeof mask
 
-    expect(() => mask.overlaps({} as Mask)).toThrow(/other/i)
-    expect(() => mask.overlap({} as Mask)).toThrow(/other/i)
-    expect(() => mask.overlapArea({} as Mask)).toThrow(/other/i)
-    expect(() => mask.intersection({} as Mask)).toThrow(/other/i)
+    expect(() => mask.overlaps(invalidMask)).toThrow(/other/i)
+    expect(() => mask.overlap(invalidMask)).toThrow(/other/i)
+    expect(() => mask.overlapArea(invalidMask)).toThrow(/other/i)
+    expect(() => mask.intersection(invalidMask)).toThrow(/other/i)
     expect(() => mask.overlaps(mask, 0.5, 0)).toThrow(/offset/i)
     expect(() => mask.overlap(mask, 0, 0.5)).toThrow(/offset/i)
     expect(() => mask.overlapArea(mask, 0.5, 0)).toThrow(/offset/i)
