@@ -1,5 +1,6 @@
 import { Game, createSurface } from "../../src/index.js"
 import { ARENA_HEIGHT, ARENA_WIDTH, Arena } from "./arena.js"
+import { bulletSurface, enemySurface } from "./sprites.js"
 
 const game = new Game({
     width: 1280,
@@ -22,22 +23,6 @@ shipSurface.context.lineTo(-12, -12)
 shipSurface.context.closePath()
 shipSurface.context.fillStyle = "#65d4b0"
 shipSurface.context.fill()
-
-const enemySurface = createSurface(32, 32)
-enemySurface.context.translate(16, 16)
-enemySurface.context.strokeStyle = "#ff6278"
-enemySurface.context.lineWidth = 4
-enemySurface.context.beginPath()
-for (let i = 0; i < 8; i++) {
-    const angle = (Math.PI * 2 * i) / 8
-    const radius = i % 2 ? 11 : 16
-    const x = Math.cos(angle) * radius
-    const y = Math.sin(angle) * radius
-    if (i === 0) enemySurface.context.moveTo(x, y)
-    else enemySurface.context.lineTo(x, y)
-}
-enemySurface.context.closePath()
-enemySurface.context.stroke()
 
 const icon = new Uint8Array(16 * 16 * 4)
 for (let y = 0; y < 16; y++) {
@@ -142,8 +127,8 @@ game.run((dt) => {
             ctx.restore()
         }
 
-        ctx.fillStyle = "#ffd166"
-        for (const bullet of arena.bullets) ctx.fillRect(bullet.x - 3, bullet.y - 3, 6, 6)
+        for (const bullet of arena.bullets)
+            ctx.drawImage(bulletSurface.canvas, bullet.x - 3, bullet.y - 3)
 
         ctx.fillStyle = "#b698ff"
         for (const particle of arena.particles) ctx.fillRect(particle.x - 2, particle.y - 2, 4, 4)

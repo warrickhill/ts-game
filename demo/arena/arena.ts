@@ -1,3 +1,5 @@
+import { bulletMask, enemyMaskForPhase } from "./sprites.js"
+
 export const ARENA_WIDTH = 960
 export const ARENA_HEIGHT = 540
 
@@ -111,7 +113,12 @@ export class Arena {
             const bullet = this.bullets[bulletIndex]
             for (let enemyIndex = this.enemies.length - 1; enemyIndex >= 0; enemyIndex--) {
                 const enemy = this.enemies[enemyIndex]
-                if (Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y) < enemy.radius + 5) {
+                const enemyMask = enemyMaskForPhase(enemy.phase)
+                const enemyX = Math.floor(enemy.x - enemyMask.width / 2)
+                const enemyY = Math.floor(enemy.y - enemyMask.height / 2)
+                const bulletX = Math.floor(bullet.x - bulletMask.width / 2)
+                const bulletY = Math.floor(bullet.y - bulletMask.height / 2)
+                if (enemyMask.overlaps(bulletMask, bulletX - enemyX, bulletY - enemyY)) {
                     this.bullets.splice(bulletIndex, 1)
                     this.enemies.splice(enemyIndex, 1)
                     this.score += 100

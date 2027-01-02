@@ -195,7 +195,7 @@ bun run demo:arena
 - **FPS**: WASD moves, the mouse looks and aims, Space or left click shoots, and R creates a new maze. The view fills the window, showing more to the sides as it gets wider.
 - **Pong**: play against the computer.
 - **Chess**: two-player chess. Click a piece, then its destination square.
-- **Arena**: survive waves of enemies with WASD or arrows, mouse aiming, and click or Space to fire. Use P to pause, F for fullscreen, B for borderless, V for vsync, and R to restart.
+- **Arena**: survive waves of enemies with WASD or arrows, mouse aiming, and click or Space to fire; shots collide with the visible enemy sprites. Use P to pause, F for fullscreen, B for borderless, V for vsync, and R to restart.
 
 Press Escape to quit a demo.
 

@@ -87,9 +87,32 @@ test("shooting creates a bullet and hitting an enemy scores", () => {
     arena.update(0.01, 0, 0, 500, 270, true)
     expect(arena.bullets).toHaveLength(1)
 
-    arena.bullets[0].x = 500
+    arena.bullets[0].x = 510
     arena.bullets[0].y = 270
     arena.update(0.01, 0, 0, 500, 270, false)
     expect(arena.enemies.some((enemy) => enemy.x === 500 && enemy.y === 270)).toBe(false)
     expect(arena.score).toBe(100)
+})
+
+test("shots outside the visible enemy sprite do not count as hits", () => {
+    const arena = new Arena()
+    arena.enemies = [{ x: 500, y: 270, radius: 16, speed: 0, phase: 0 }]
+    arena.bullets = [{ x: 500, y: 290, dx: 0, dy: 0 }]
+
+    arena.update(0, 0, 0, 0, 0, false)
+
+    expect(arena.enemies).toHaveLength(1)
+    expect(arena.bullets).toHaveLength(1)
+    expect(arena.score).toBe(0)
+})
+
+test("rotated enemies use matching pixel collision masks", () => {
+    const arena = new Arena()
+    arena.enemies = [{ x: 500, y: 270, radius: 16, speed: 0, phase: Math.PI / 4 }]
+    arena.bullets = [{ x: 513, y: 283, dx: 0, dy: 0 }]
+
+    arena.update(0, 0, 0, 0, 0, false)
+
+    expect(arena.score).toBe(100)
+    expect(arena.bullets).toHaveLength(0)
 })
